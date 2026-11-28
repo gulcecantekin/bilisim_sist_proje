@@ -13,8 +13,7 @@ bp = Blueprint("kullanicilar", __name__)
 @yonetici_gerekli
 def listele():
     # sifre_hash asla dışarı gönderilmez
-    return jsonify(sorgu("SELECT id, ad_soyad, kullanici_adi, rol, aktif, olusturma_tarihi "
-                         "FROM kullanicilar ORDER BY rol, ad_soyad"))
+    return jsonify(sorgu("SELECT id, ad_soyad, kullanici_adi, rol FROM kullanicilar ORDER BY rol, ad_soyad"))
 
 
 @bp.post("")
@@ -36,19 +35,6 @@ def ekle():
     return jsonify({"mesaj": "Kullanıcı eklendi", "id": yeni_id}), 201
 
 
-@bp.put("/<int:kid>/aktiflik")
-@yonetici_gerekli
-def aktiflik(kid):
-    """Gövde: {"aktif": false}  -> kullanıcı giriş yapamaz ama geçmiş satışları korunur."""
-    if kid == session["kullanici_id"]:
-        return jsonify({"hata": "Kendinizi pasif yapamazsınız"}), 400
-    aktif = 1 if (request.get_json(silent=True) or {}).get("aktif") else 0
-    etkilenen, _ = calistir("UPDATE kullanicilar SET aktif=%s WHERE id=%s", (aktif, kid))
-    if etkilenen == 0 and not sorgu("SELECT id FROM kullanicilar WHERE id=%s", (kid,), tek=True):
-        return jsonify({"hata": "Kullanıcı bulunamadı"}), 404
-    return jsonify({"mesaj": "Kullanıcı aktif" if aktif else "Kullanıcı pasif yapıldı"})
-
-
 @bp.put("/<int:kid>/sifre")
 @yonetici_gerekli
 def sifre_sifirla(kid):
@@ -61,3 +47,17 @@ def sifre_sifirla(kid):
     if etkilenen == 0:
         return jsonify({"hata": "Kullanıcı bulunamadı"}), 404
     return jsonify({"mesaj": "Şifre sıfırlandı"})
+
+
+@bp.delete("/<int:kid>")
+@yonetici_gerekli
+def sil(kid):
+    if kid == session["kullanici_id"]:
+        return jsonify({"hata": "Kendinizi silemezsiniz"}), 400
+    try:
+        etkilenen, _ = calistir("DELETE FROM kullanicilar WHERE id=%s", (kid,))
+    except IntegrityError:
+        return jsonify({"hata": "Bu kullanıcının satış/stok kaydı var, silinemez"}), 409
+    if etkilenen == 0:
+        return jsonify({"hata": "Kullanıcı bulunamadı"}), 404
+    return jsonify({"mesaj": "Kullanıcı silindi"})

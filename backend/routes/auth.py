@@ -12,7 +12,7 @@ bp = Blueprint("auth", __name__)
 def giris():
     """Gövde: {"kullanici_adi": "yonetici", "sifre": "yonetici123"}"""
     veri = request.get_json(silent=True) or {}
-    k = sorgu("SELECT * FROM kullanicilar WHERE kullanici_adi=%s AND aktif=1",
+    k = sorgu("SELECT * FROM kullanicilar WHERE kullanici_adi=%s",
               (veri.get("kullanici_adi", ""),), tek=True)
     if not k or not check_password_hash(k["sifre_hash"], veri.get("sifre", "")):
         return jsonify({"hata": "Kullanıcı adı veya şifre hatalı"}), 401

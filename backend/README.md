@@ -1,76 +1,143 @@
-# Züccaciye KDS – Backend (Flask)
+# Züccaciye Stok, Satış ve KDS – Backend (Flask)
 
-## Kurulum
+Veritabanı: Buse'nin `proje.sql` dosyası (veritabanı adı `proje`). Stok kuralları, view'lar, trigger ve
+takım bozma procedure'ları o dosyadadır; backend bunları kullanır.
+
+## Kurulum (WAMP ile)
 ```bash
 pip install -r requirements.txt
 ```
-1. `.env.example` dosyasını kopyalayıp adını `.env` yapın; MySQL şifrenizi ve bir SECRET_KEY yazın.
-2. MySQL Workbench'te `schema_onerisi.sql` dosyasını açıp çalıştırın (⚡).
-   **Dikkat:** dosya `zuccaciye` veritabanını silip baştan kurar.
-3. `python app.py` → http://localhost:5000/api/saglik adresinde `{"durum": "calisiyor"}` görmelisiniz.
+1. WAMP'ı başlatın (simge yeşil olmalı).
+2. phpMyAdmin'de `proje` veritabanını seçin (yoksa `utf8mb4_turkish_ci` ile oluşturun) → **İçe Aktar** → `proje.sql`.
+   Kontrol: `satislar` 600, `urunler` 153, `stok_hareketleri` 1253 satır.
+3. `.env.example` → `.env` olarak kopyalayın: `DB_NAME=proje`, WAMP'ta genelde `DB_USER=root`, `DB_PASSWORD=` (boş).
+4. `python app.py` → http://localhost:5000/api/saglik → `{"durum": "calisiyor"}`
 
-## Başlangıç kullanıcıları
+Bağlantı her açıldığında `SET time_zone = '+03:00'` çalışır (kayıtlar Türkiye saatiyle).
+
+## Kullanıcılar
 | Kullanıcı adı | Şifre | Rol |
 |---|---|---|
-| yonetici | yonetici123 | yonetici |
-| calisan | calisan123 | calisan |
+| yonetici | Yonetici123 | yonetici |
+| calisan | Calisan123 | calisan |
 
-Canlıya almadan önce şifreleri değiştirin (`POST /api/auth/sifre-degistir`).
-
-## Postman'de giriş
-Önce `POST /api/auth/giris` isteğini `{"kullanici_adi":"yonetici","sifre":"yonetici123"}` gövdesiyle gönderin.
-Postman oturum çerezini kendisi saklar; sonraki istekler giriş yapılmış sayılır.
-Rol değiştirmek için `POST /api/auth/cikis` yapıp diğer kullanıcıyla girin.
+Postman'de önce `POST /api/auth/giris` yapın; Postman oturumu hatırlar.
 
 ## Yetkiler
-| İşlem | Çalışan | Yönetici |
+| İşlem | Yönetici | Çalışan |
 |---|---|---|
-| Ürün/kategori/marka görüntüleme, barkodla arama | ✅ | ✅ |
-| Satış yapma, iade alma, mal kabul (stok girişi), kritik stok | ✅ | ✅ |
-| Satış listesi | Sadece kendi satışları | Hepsi |
-| Ürün/kategori/marka ekleme-güncelleme-silme | ❌ | ✅ |
-| Sayım düzeltmesi, stok hareket geçmişi | ❌ | ✅ |
-| KDS paneli, kullanıcı yönetimi | ❌ | ✅ |
+| Satış, mal kabul, iade, fire, takım bozma / parçalama, müşteri talebi | ✓ | ✓ |
+| Fiyatı değişenler listesi | ✓ | ✓ |
+| Ürün ekleme/düzenleme, fiyat değiştirme | ✓ | ✗ |
+| Fire geri alma | ✓ | ✗ |
+| Sipariş oluşturma ve gönderme | ✓ | ✗ (açık/geciken siparişleri görebilir) |
+| KDS raporları, kâr bilgisi, alış fiyatı | ✓ | ✗ (ürün listesinde alış fiyatı gelmez) |
+| Kullanıcı ekleme, stok hareket geçmişi | ✓ | ✗ |
+
+## Barkod
+- Okuyucu / telefon barkodu klavye gibi yazar; okunamazsa aynı kutuya elle yazılır.
+- Barkodsuz ürün eklenirken `barkod` boş bırakılır → sistem sıradaki `IC-xxxx` kodunu verir.
+- Kasada ürün adıyla bulmak: `GET /api/urunler?ara=tencere` → sepete `{"urun_id": 15, "adet": 1}`.
+- Satış, iade, mal kabul, fire, takım bozma ve müşteri talebinde ürün `barkod` **veya** `urun_id` ile gönderilir.
 
 ## Endpoint'ler
-| Metot | Adres | Açıklama |
+
+### Giriş
+| Metot | Adres | Gövde / açıklama |
 |---|---|---|
-| POST | /api/auth/giris | `{"kullanici_adi","sifre"}` |
-| POST | /api/auth/cikis | Çıkış |
+| POST | /api/auth/giris | `{"kullanici_adi","sifre"}` → rol döner |
+| POST | /api/auth/cikis | |
 | GET | /api/auth/ben | Giriş yapan kişi ve rolü |
 | POST | /api/auth/sifre-degistir | `{"eski_sifre","yeni_sifre"}` |
-| GET / POST | /api/kullanicilar | Kullanıcı listesi / ekle `{"ad_soyad","kullanici_adi","sifre","rol"}` |
-| PUT | /api/kullanicilar/{id}/aktiflik | `{"aktif": false}` |
-| PUT | /api/kullanicilar/{id}/sifre | `{"yeni_sifre"}` |
-| GET / POST | /api/kategoriler | Liste / ekle `{"kategori_adi"}` |
-| PUT / DELETE | /api/kategoriler/{id} | Güncelle / sil |
-| GET / POST | /api/markalar | Liste / ekle `{"marka_adi"}` |
-| PUT / DELETE | /api/markalar/{id} | Güncelle / sil |
-| GET | /api/urunler?ara=&kategori_id=&marka_id= | Ürün listesi / arama |
-| GET | /api/urunler/{id} | Tek ürün |
-| GET | /api/urunler/barkod/{barkod} | Barkodla ürün (kasa ekranı) |
-| POST | /api/urunler | Ürün ekle (marka_id, urun_adi, barkod, alis_fiyati, satis_fiyati zorunlu) |
-| PUT | /api/urunler/{id} | Ürün güncelle (stok hariç) |
-| DELETE | /api/urunler/{id} | Ürün sil |
-| POST | /api/stok/giris | Mal kabul `{"barkod","adet","aciklama"}` |
-| POST | /api/stok/duzeltme | Sayım `{"barkod","sayilan_adet","aciklama"}` |
-| GET | /api/stok/kritik | Kritik seviyedeki ürünler |
-| GET | /api/stok/hareketler?urun_id= | Stok hareket geçmişi |
-| POST | /api/satis | Satış `{"sepet":[{"barkod","adet"}],"odeme_tipi":"nakit"}` |
-| POST | /api/satis/{id}/iade | İade `{"barkod","adet"}` |
-| GET | /api/satis?baslangic=&bitis= | Satış listesi |
-| GET | /api/satis/{id} | Fiş detayı |
-| GET | /api/kds/ozet | Bugünkü/aylık ciro, kâr, kritik stok sayısı |
-| GET | /api/kds/cok-satanlar?gun=30 | En çok satanlar |
-| GET | /api/kds/olu-stok?gun=60 | Satılmayan ürünler + indirim önerisi |
-| GET | /api/kds/siparis-onerisi | Ürünün tedarik süresine göre sipariş önerisi |
-| GET | /api/kds/kar-analizi?grup=marka | Marka/kategori kâr marjı |
-| GET | /api/kds/abc-analizi | Ürünlerin A/B/C sınıfı |
-| GET | /api/kds/aylik-ciro | Aylık ciro ve kâr |
-| GET | /api/kds/odeme-dagilimi | Nakit/kart dağılımı |
-| GET | /api/kds/calisan-performansi | Çalışan bazında satış |
 
-## Frontend
-Frontend dosyaları reponun `frontend/` klasörüne konur; Flask onları da sunar.
-`frontend/index.html` varsa http://localhost:5000 adresinde açılır. JS'te istekler `/api/...` diye atılır
-(başına adres yazmaya gerek yok).
+### Satış ve iade
+| Metot | Adres | Gövde / açıklama |
+|---|---|---|
+| POST | /api/satis | `{"sepet":[{"barkod","adet"}],"odeme_tipi":"nakit"\|"kart"}` → kritik eşiğe düşenler `kritik_uyari` içinde |
+| GET | /api/satis?barkod=&urun_id=&baslangic=&bitis= | Satış bulma (iade için) |
+| GET | /api/satis/{id} | Fiş detayı (satılan, iade edilen, iade edilebilir adet) |
+| POST | /api/satis/{id}/iade | `{"barkod","saglam_adet":1,"kusurlu_adet":0}` → sağlam stoğa döner, kusurlu fire (`kusurlu_iade`) |
+
+İade tutarı ayrıca tutulmaz, `satislar.toplam_tutar` değişmez; raporlar `v_iade_tutarlari` ile hesaplar.
+
+### Stok
+| Metot | Adres | Gövde / açıklama |
+|---|---|---|
+| GET | /api/siparisler/acik | Mal kabulde otomatik seçilecek verilmiş siparişler |
+| POST | /api/stok/mal-kabul | `{"siparis_id":11 \| null,"kalemler":[{"barkod","adet","kirik_adet"}]}` → kırıklar fire (`nakliye_hasari`); `gelen_adet` güncellenir; bekleyen müşteriler WhatsApp linkiyle döner |
+| POST | /api/stok/fire | `{"barkod","adet","fire_nedeni","aciklama"}` — neden: `rafta_kirildi`, `kusurlu_iade`, `nakliye_hasari`, `diger` |
+| POST | /api/stok/fire/{hareket_id}/geri-al | Yönetici: fireyi iptal eder, stok geri eklenir |
+| POST | /api/stok/takim-boz | `{"barkod"\|"urun_id","kalan_parca":4,"yeni_varyant":"4 kişilik","satis_fiyati":300,"fire_nedeni","aciklama"}` → `sp_takim_boz` |
+| POST | /api/stok/takim-parcala | `{"barkod"\|"urun_id","parca1_adi","parca1_adet","parca1_fiyat","parca2_adi","parca2_adet","parca2_fiyat","fire_nedeni","aciklama"}` → `sp_takim_parcala` |
+| GET | /api/stok/kritik | `v_kritik_stok` (yoldaki adet ve önerilen sipariş dahil) |
+| GET | /api/stok/hareketler?urun_id=&tur= | Stok hareket geçmişi (yönetici) |
+
+Takım bozma geri alınamaz; procedure'ün Türkçe hata mesajı `hata` alanında döner.
+
+### Sipariş (yönetici)
+| Metot | Adres | Gövde / açıklama |
+|---|---|---|
+| GET | /api/siparisler/oneri | `v_kritik_stok`'tan sipariş önerisi (hedef_stok − stok − yoldaki) |
+| POST | /api/siparisler | `{"oneriden":true}` veya `{"kalemler":[{"barkod","adet"}],"aciklama"}` → taslak |
+| PUT | /api/siparisler/{id} | Taslak kalemlerini değiştir |
+| POST | /api/siparisler/{id}/ver | Taslak → verildi; sipariş metni + WhatsApp linki (`.env` TEDARIKCI_TELEFON) |
+| DELETE | /api/siparisler/{id} | Taslağı sil |
+| GET | /api/siparisler?durum= | Liste (`gecikti` alanıyla) |
+| GET | /api/siparisler/{id} | Detay |
+| GET | /api/siparisler/geciken | 5 günü geçen verilmiş siparişler |
+
+### Müşteri talebi
+| Metot | Adres | Gövde / açıklama |
+|---|---|---|
+| POST | /api/musteriler | `{"ad_soyad","telefon"}` — telefon `905xxxxxxxxx` biçiminde saklanır |
+| GET | /api/musteriler?ara= | Müşteri arama |
+| GET / PUT / DELETE | /api/musteriler/{id} | Detay (talepleriyle) / güncelle / sil (yönetici) |
+| POST | /api/talepler | `{"musteri_id","barkod","adet"}` → bekliyor |
+| GET | /api/talepler?durum= | Liste (WhatsApp linkiyle) |
+| GET | /api/talepler/hazir | Ürünü stoğa gelmiş, haber verilecek talepler |
+| PUT | /api/talepler/{id}/durum | `{"durum":"bildirildi"\|"tamamlandi"\|"iptal"}` (bildirildi → bildirim_tarihi dolar) |
+
+### Fiyatı değişenler (raf etiketi)
+| Metot | Adres | Açıklama |
+|---|---|---|
+| GET | /api/fiyat-degisiklikleri | Bugün fiyatı değişenler (eski → yeni), kategoriye göre sıralı |
+| GET | /api/fiyat-degisiklikleri?tarih=2026-11-28 | Belirli gün |
+| GET | /api/fiyat-degisiklikleri?bekleyen=1 | Tarihi fark etmeksizin etiketi henüz yenilenmemiş olanlar |
+| PUT | /api/fiyat-degisiklikleri/{id}/etiket | Etiket yenilendi (tik). `{"etiket_degisti": false}` geri alır |
+| GET | /api/fiyat-degisiklikleri/gecmis?urun_id=21 | Bir ürünün fiyat geçmişi |
+
+Fiyat `PUT /api/urunler/{id}` veya indirim önerisi uygulanarak değişince `fiyat_gecmisi`'ne aynı transaction'da yazılır.
+
+### Tanımlar (yönetici)
+| Metot | Adres | Açıklama |
+|---|---|---|
+| GET / POST | /api/urunler | Liste (`?ara=&kategori_id=&marka_id=&hepsi=1`) / ekle |
+| GET | /api/urunler/barkod/{barkod} | Barkodla ürün |
+| PUT / DELETE | /api/urunler/{id} | Güncelle (fiyat dahil) / satıştan kaldır (aktif=0) |
+| GET / POST | /api/kategoriler, /api/markalar | `{"ad"}` |
+| PUT / DELETE | /api/kategoriler/{id}, /api/markalar/{id} | |
+| GET / POST | /api/kullanicilar | `{"ad_soyad","kullanici_adi","sifre","rol"}` |
+| DELETE | /api/kullanicilar/{id} | |
+| PUT | /api/kullanicilar/{id}/sifre | `{"yeni_sifre"}` |
+
+### KDS (yönetici)
+| Metot | Adres | Kaynak / açıklama |
+|---|---|---|
+| GET | /api/kds/ozet | Ana sayfa: bugünkü satış, kritik stok, geciken sipariş, bekleyen müşteri, etiketi bekleyen ürün |
+| GET | /api/kds/kasa-ozeti?tarih= | `v_gunluk_ciro`: nakit, kart, iade, net ciro, net kâr |
+| GET | /api/kds/gunluk-ciro?gun=30 | `v_gunluk_ciro` serisi (grafik) |
+| GET | /api/kds/cok-satanlar?gun=30 | İade düşülmüş satış adedi |
+| GET | /api/kds/hic-satmayanlar | `v_yavas_satanlar` |
+| GET | /api/kds/urun-performans | `v_urun_performans` |
+| GET | /api/kds/kar-analizi?grup=urun\|kategori | `v_urun_performans` / `v_kategori_karlilik` |
+| GET | /api/kds/fire-raporu?gun=90 | `v_fire_raporu` + nedene göre kayıp TL; `geri_alinabilir` |
+| GET | /api/kds/karsilanamayan-talep | Sorulan ama stokta olmayan ürünler |
+| GET | /api/kds/saat-yogunlugu | `v_saat_yogunlugu` |
+| GET | /api/kds/eksik-teslimatlar | `v_eksik_teslimatlar` |
+| GET | /api/kds/kritik-esik-onerisi | Günlük satış hızı × ortalama tedarik süresi |
+| GET | /api/kds/indirim-onerisi?gun=60&esik=2&oran=15 | Az satılanlara %15 indirim (alış fiyatının altına inmez) |
+| POST | /api/kds/indirim-onerisi/{urun_id}/uygula | Yönetici onaylar → satış fiyatı güncellenir |
+
+## Canlıya çıkarken
+- `proje.sql` DEFINER içermez, doğrudan yüklenebilir.
+- `yonetici` ve `calisan` şifrelerini değiştirin (`POST /api/auth/sifre-degistir`).

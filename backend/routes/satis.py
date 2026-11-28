@@ -1,8 +1,8 @@
-"""Satış ve iade. Satış kaydı + stok düşme TEK TRANSACTION içinde yapılır:
-biri başarısız olursa hiçbiri kaydedilmez."""
+"""Satış ve iade. Stokla ilgili her şey TEK TRANSACTION içinde: biri başarısız olursa hiçbiri kaydedilmez."""
 from flask import Blueprint, jsonify, request, session
 
 from db import get_conn, sorgu
+from yardimci import IADE_ALT_SORGU, NET_SATIS_DETAY, kalem_adi, stok_degistir, urun_kosulu
 from yetki import aktif_kullanici_id, giris_gerekli
 
 bp = Blueprint("satis", __name__)
@@ -11,70 +11,82 @@ bp = Blueprint("satis", __name__)
 @bp.post("")
 @giris_gerekli
 def satis_yap():
-    """Gövde: {"sepet": [{"barkod": "869...", "adet": 2}, ...], "odeme_tipi": "nakit" | "kart"}"""
+    """Gövde: {"sepet": [{"barkod": "869...", "adet": 2}, {"urun_id": 15, "adet": 1}], "odeme_tipi": "nakit"|"kart"}
+    Her kalemde barkod (okutulan veya elle yazılan) ya da urun_id (listeden adıyla seçilen) olabilir.
+    Stoktan fazla satılamaz. İndirim yok. Kritik eşiğe düşen ürünler cevapta bildirilir."""
     veri = request.get_json(silent=True) or {}
     sepet, odeme = veri.get("sepet"), veri.get("odeme_tipi", "nakit")
     if odeme not in ("nakit", "kart"):
         return jsonify({"hata": "odeme_tipi 'nakit' veya 'kart' olmalı"}), 400
-    if not sepet or not all(isinstance(k.get("adet"), int) and k["adet"] > 0 and k.get("barkod")
+    if not sepet or not all(isinstance(k.get("adet"), int) and k["adet"] > 0 and urun_kosulu(k)[0]
                             for k in sepet):
-        return jsonify({"hata": "Sepet boş veya hatalı"}), 400
-    # Aynı barkod sepette birden fazla satırda varsa tek satırda birleştir
-    birlesik = {}
-    for k in sepet:
-        birlesik[k["barkod"]] = birlesik.get(k["barkod"], 0) + k["adet"]
-    sepet = [{"barkod": b, "adet": a} for b, a in birlesik.items()]
+        return jsonify({"hata": "Sepet boş veya hatalı (her kalemde barkod veya urun_id ve pozitif adet olmalı)"}), 400
 
+    kullanici = aktif_kullanici_id()
     conn = get_conn()
     try:
         conn.begin()
         with conn.cursor() as cur:
-            kalemler, toplam = [], 0
-            for kalem in sepet:
-                # FOR UPDATE: aynı anda iki satış aynı stoğu düşmesin
-                cur.execute("SELECT id, urun_adi, satis_fiyati, alis_fiyati, stok_adedi "
-                            "FROM urunler WHERE barkod=%s FOR UPDATE", (kalem["barkod"],))
+            urunler, adetler = {}, {}  # aynı ürün iki kez (biri barkodla, biri elle) eklenmişse birleştir
+            for k in sepet:
+                kosul, deger = urun_kosulu(k)
+                cur.execute("SELECT u.id, u.urun_adi, u.varyant, u.satis_fiyati, u.alis_fiyati, u.stok_miktari, "
+                            f"u.kritik_stok_seviyesi, u.aktif FROM urunler u WHERE {kosul} FOR UPDATE", (deger,))
                 urun = cur.fetchone()
-                if not urun:
+                if not urun or not urun["aktif"]:
                     conn.rollback()
-                    return jsonify({"hata": f"Barkod bulunamadı: {kalem['barkod']}"}), 404
-                if urun["stok_adedi"] < kalem["adet"]:
-                    conn.rollback()
-                    return jsonify({"hata": f"Yetersiz stok: {urun['urun_adi']} "
-                                            f"(mevcut {urun['stok_adedi']})"}), 409
-                kalemler.append((urun, kalem["adet"]))
-                toplam += urun["satis_fiyati"] * kalem["adet"]
+                    return jsonify({"hata": f"Satılabilir ürün bulunamadı: {kalem_adi(k)}"}), 404
+                urunler[urun["id"]] = urun
+                adetler[urun["id"]] = adetler.get(urun["id"], 0) + k["adet"]
 
-            cur.execute("INSERT INTO satislar (kullanici_id, odeme_tipi, toplam_tutar) VALUES (%s,%s,%s)",
-                        (aktif_kullanici_id(), odeme, toplam))
+            toplam = 0
+            for uid, adet in adetler.items():
+                urun = urunler[uid]
+                if urun["stok_miktari"] < adet:
+                    conn.rollback()
+                    return jsonify({"hata": f"Yetersiz stok: {urun['urun_adi']} (mevcut {urun['stok_miktari']})"}), 409
+                toplam += urun["satis_fiyati"] * adet
+
+            cur.execute("INSERT INTO satislar (kullanici_id, toplam_tutar, odeme_tipi) VALUES (%s,%s,%s)",
+                        (kullanici, toplam, odeme))
             satis_id = cur.lastrowid
-            for urun, adet in kalemler:
-                cur.execute("INSERT INTO satis_detay (satis_id, urun_id, adet, birim_fiyat, birim_maliyet) "
-                            "VALUES (%s, %s, %s, %s, %s)",
-                            (satis_id, urun["id"], adet, urun["satis_fiyati"], urun["alis_fiyati"]))
-                cur.execute("UPDATE urunler SET stok_adedi = stok_adedi - %s WHERE id=%s",
-                            (adet, urun["id"]))
-                cur.execute("INSERT INTO stok_hareketleri (urun_id, kullanici_id, tip, adet, aciklama) "
-                            "VALUES (%s, %s, 'satis', %s, %s)",
-                            (urun["id"], aktif_kullanici_id(), -adet, f"Satış #{satis_id}"))
+            kritik_olanlar = []
+            for uid, adet in adetler.items():
+                urun = urunler[uid]
+                cur.execute("INSERT INTO satis_detay (satis_id, urun_id, adet, birim_fiyat, alis_fiyati) "
+                            "VALUES (%s,%s,%s,%s,%s)", (satis_id, uid, adet, urun["satis_fiyati"], urun["alis_fiyati"]))
+                stok_degistir(cur, uid, -adet, "satis", f"Satış #{satis_id}", kullanici, satis_id)
+                kalan = urun["stok_miktari"] - adet
+                if kalan <= urun["kritik_stok_seviyesi"]:
+                    kritik_olanlar.append({"urun_adi": urun["urun_adi"], "varyant": urun["varyant"],
+                                           "kalan_stok": kalan})
         conn.commit()
     except Exception:
         conn.rollback()
         raise
     finally:
         conn.close()
-    return jsonify({"mesaj": "Satış tamamlandı", "satis_id": satis_id, "toplam": toplam}), 201
+    cevap = {"mesaj": "Satış tamamlandı", "satis_id": satis_id, "toplam": toplam}
+    if kritik_olanlar:
+        cevap["kritik_uyari"] = kritik_olanlar
+    return jsonify(cevap), 201
 
 
 @bp.post("/<int:satis_id>/iade")
 @giris_gerekli
 def iade(satis_id):
-    """Fiş numarasıyla iade. Gövde: {"barkod": "869...", "adet": 1}
-    Satış detayına negatif satır eklenir -> ciro/kâr raporları otomatik düzelir; ürün stoğa geri girer."""
+    """Gövde: {"barkod": "869...", "saglam_adet": 1, "kusurlu_adet": 0}   (barkod yerine "urun_id" de olabilir)
+    Satılandan fazla iade edilemez. Sağlam ürün stoğa döner; kusurlu ürün ayrıca fire (kusurlu_iade) olarak düşülür.
+    İade stok_hareketleri'ne tur='iade' + satis_id ile yazılır. İade tutarı ayrıca tutulmaz,
+    satislar.toplam_tutar değişmez; raporlar v_iade_tutarlari ile satış anındaki fiyattan hesaplar."""
     veri = request.get_json(silent=True) or {}
-    adet = veri.get("adet")
-    if not veri.get("barkod") or not isinstance(adet, int) or adet <= 0:
-        return jsonify({"hata": "barkod ve pozitif tam sayı adet gerekli"}), 400
+    saglam, kusurlu = veri.get("saglam_adet", 0), veri.get("kusurlu_adet", 0)
+    kosul, deger = urun_kosulu(veri)
+    if (not kosul or not isinstance(saglam, int) or not isinstance(kusurlu, int)
+            or saglam < 0 or kusurlu < 0 or saglam + kusurlu == 0):
+        return jsonify({"hata": "barkod/urun_id ve saglam_adet/kusurlu_adet (toplamı > 0) gerekli"}), 400
+    toplam_adet = saglam + kusurlu
+    kullanici = aktif_kullanici_id()
 
     conn = get_conn()
     try:
@@ -84,53 +96,52 @@ def iade(satis_id):
             if not cur.fetchone():
                 conn.rollback()
                 return jsonify({"hata": "Satış bulunamadı"}), 404
-            cur.execute("SELECT d.urun_id, SUM(d.adet) AS kalan, "
-                        "MAX(CASE WHEN d.adet > 0 THEN d.birim_fiyat END) AS fiyat, "
-                        "MAX(CASE WHEN d.adet > 0 THEN d.birim_maliyet END) AS maliyet "
-                        "FROM satis_detay d JOIN urunler u ON u.id=d.urun_id "
-                        "WHERE d.satis_id=%s AND u.barkod=%s GROUP BY d.urun_id",
-                        (satis_id, veri["barkod"]))
+            cur.execute("SELECT d.urun_id, d.adet, d.birim_fiyat, " + IADE_ALT_SORGU.format(d="d") +
+                        f" AS iade_edilen FROM satis_detay d JOIN urunler u ON u.id=d.urun_id "
+                        f"WHERE d.satis_id=%s AND {kosul}", (satis_id, deger))
             satir = cur.fetchone()
             if not satir:
                 conn.rollback()
-                return jsonify({"hata": "Bu ürün bu fişte yok"}), 404
-            if satir["kalan"] < adet:
+                return jsonify({"hata": "Bu ürün bu satışta yok"}), 404
+            kalan = int(satir["adet"]) - int(satir["iade_edilen"])
+            if kalan < toplam_adet:
                 conn.rollback()
-                return jsonify({"hata": f"En fazla {satir['kalan']} adet iade edilebilir"}), 409
+                return jsonify({"hata": f"En fazla {kalan} adet iade edilebilir"}), 409
 
-            cur.execute("INSERT INTO satis_detay (satis_id, urun_id, adet, birim_fiyat, birim_maliyet) "
-                        "VALUES (%s, %s, %s, %s, %s)",
-                        (satis_id, satir["urun_id"], -adet, satir["fiyat"], satir["maliyet"]))
-            cur.execute("UPDATE satislar SET toplam_tutar = toplam_tutar - %s WHERE id=%s",
-                        (satir["fiyat"] * adet, satis_id))
-            cur.execute("UPDATE urunler SET stok_adedi = stok_adedi + %s WHERE id=%s",
-                        (adet, satir["urun_id"]))
-            cur.execute("INSERT INTO stok_hareketleri (urun_id, kullanici_id, tip, adet, aciklama) "
-                        "VALUES (%s, %s, 'iade', %s, %s)",
-                        (satir["urun_id"], aktif_kullanici_id(), adet, f"Satış #{satis_id} iadesi"))
+            cur.execute("SELECT id FROM urunler WHERE id=%s FOR UPDATE", (satir["urun_id"],))
+            stok_degistir(cur, satir["urun_id"], toplam_adet, "iade", "Müşteri iadesi", kullanici,
+                          satis_id=satis_id)
+            if kusurlu:
+                stok_degistir(cur, satir["urun_id"], -kusurlu, "fire", "Kusurlu iade - satılamaz", kullanici,
+                              satis_id=satis_id, fire_nedeni="kusurlu_iade")
         conn.commit()
     except Exception:
         conn.rollback()
         raise
     finally:
         conn.close()
-    return jsonify({"mesaj": "İade alındı", "iade_tutari": satir["fiyat"] * adet}), 201
+    return jsonify({"mesaj": "İade alındı", "iade_tutari": satir["birim_fiyat"] * toplam_adet,
+                    "stoga_donen": saglam, "fire": kusurlu}), 201
 
 
 @bp.get("")
 @giris_gerekli
 def satislari_listele():
-    # /api/satis?baslangic=2026-11-01&bitis=2026-11-30
-    # Çalışan sadece kendi satışlarını, yönetici hepsini görür.
-    bas = request.args.get("baslangic", "1970-01-01")
-    bit = request.args.get("bitis", "2999-12-31")
-    sql = ("SELECT s.*, k.ad_soyad AS satan FROM satislar s "
-           "JOIN kullanicilar k ON k.id = s.kullanici_id WHERE DATE(s.tarih) BETWEEN %s AND %s ")
-    params = [bas, bit]
+    """İade için satışı bulmak: ?barkod=869...  veya ?urun_id=15  ?baslangic=2026-11-01&bitis=2026-11-30
+    Çalışan sadece kendi satışlarını, yönetici hepsini görür."""
+    sql = ("SELECT DISTINCT s.*, k.ad_soyad AS satan FROM satislar s "
+           "JOIN kullanicilar k ON k.id = s.kullanici_id ")
+    kosullar = ["DATE(s.tarih) BETWEEN %s AND %s"]
+    params = [request.args.get("baslangic", "1970-01-01"), request.args.get("bitis", "2999-12-31")]
+    kosul, deger = urun_kosulu(request.args)
+    if kosul:
+        sql += "JOIN satis_detay d ON d.satis_id = s.id JOIN urunler u ON u.id = d.urun_id "
+        kosullar.append(kosul)
+        params.append(deger)
     if session.get("rol") != "yonetici":
-        sql += "AND s.kullanici_id = %s "
+        kosullar.append("s.kullanici_id = %s")
         params.append(aktif_kullanici_id())
-    return jsonify(sorgu(sql + "ORDER BY s.tarih DESC", params))
+    return jsonify(sorgu(sql + "WHERE " + " AND ".join(kosullar) + " ORDER BY s.tarih DESC LIMIT 200", params))
 
 
 @bp.get("/<int:satis_id>")
@@ -141,7 +152,8 @@ def satis_detay(satis_id):
     if not satis:
         return jsonify({"hata": "Satış bulunamadı"}), 404
     satis["kalemler"] = sorgu(
-        "SELECT d.adet, d.birim_fiyat, m.marka_adi, u.urun_adi, u.varyant, u.barkod "
-        "FROM satis_detay d JOIN urunler u ON u.id = d.urun_id JOIN markalar m ON m.id = u.marka_id "
+        "SELECT d.urun_id, u.barkod, m.ad AS marka_adi, u.urun_adi, u.varyant, d.birim_fiyat, "
+        "d.adet AS satilan, CAST(d.adet AS SIGNED) - d.net_adet AS iade_edilen, d.net_adet AS iade_edilebilir "
+        f"FROM {NET_SATIS_DETAY} d JOIN urunler u ON u.id = d.urun_id JOIN markalar m ON m.id = u.marka_id "
         "WHERE d.satis_id=%s ORDER BY d.id", (satis_id,))
     return jsonify(satis)

@@ -7,10 +7,14 @@ from flask_cors import CORS
 from pymysql import MySQLError
 
 from routes.auth import bp as auth_bp
+from routes.fiyatlar import bp as fiyatlar_bp
 from routes.kds import bp as kds_bp
 from routes.kullanicilar import bp as kullanicilar_bp
+from routes.musteriler import bp as musteriler_bp
 from routes.satis import bp as satis_bp
+from routes.siparisler import bp as siparisler_bp
 from routes.stok import bp as stok_bp
+from routes.talepler import bp as talepler_bp
 from routes.tanimlar import kategoriler_bp, markalar_bp
 from routes.urunler import bp as urunler_bp
 
@@ -30,8 +34,12 @@ app.register_blueprint(kullanicilar_bp, url_prefix="/api/kullanicilar")
 app.register_blueprint(kategoriler_bp, url_prefix="/api/kategoriler")
 app.register_blueprint(markalar_bp, url_prefix="/api/markalar")
 app.register_blueprint(urunler_bp, url_prefix="/api/urunler")
+app.register_blueprint(fiyatlar_bp, url_prefix="/api/fiyat-degisiklikleri")
 app.register_blueprint(stok_bp, url_prefix="/api/stok")
 app.register_blueprint(satis_bp, url_prefix="/api/satis")
+app.register_blueprint(siparisler_bp, url_prefix="/api/siparisler")
+app.register_blueprint(musteriler_bp, url_prefix="/api/musteriler")
+app.register_blueprint(talepler_bp, url_prefix="/api/talepler")
 app.register_blueprint(kds_bp, url_prefix="/api/kds")
 
 

@@ -13,10 +13,11 @@ def get_conn():
         port=int(os.getenv("DB_PORT", 3306)),
         user=os.getenv("DB_USER", "root"),
         password=os.getenv("DB_PASSWORD", ""),
-        database=os.getenv("DB_NAME", "zuccaciye"),
+        database=os.getenv("DB_NAME", "proje"),
         charset="utf8mb4",
         cursorclass=pymysql.cursors.DictCursor,  # sonuçlar dict olarak gelir -> kolay JSON
         autocommit=True,
+        init_command="SET time_zone = '+03:00'",  # kayıtlar Türkiye saatiyle
     )
 
 
