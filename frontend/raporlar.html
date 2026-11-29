@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Yönetici · Raporlar | Züccaciye</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="/css/stil.css" rel="stylesheet">
+</head>
+<body>
+<div class="duzen">
+    <nav id="menu" class="yan-menu"></nav>  <!-- ortak.js menüyü buraya çizer -->
+    <main class="icerik">
+
+        <header class="sayfa-baslik">
+            <div>
+                <h1>Raporlar</h1>
+                <p>Karar destek analizleri: ne satıyor, ne satmıyor, nereden kâr ediliyor.</p>
+            </div>
+            <div class="cipler" id="filtre" role="group" aria-label="Dönem"></div>
+        </header>
+        <section class="kart yigin">
+            <div class="satir arala"><h2>Günlük net ciro</h2><span class="soluk" id="ciroToplam"></span></div>
+            <div class="grafik" id="grafik" role="img" aria-label="Günlük net ciro grafiği"></div>
+            <div class="grafik-eksen"><span id="eksenBas"></span><span id="eksenBit"></span></div>
+        </section>
+        <div class="izgara">
+            <section class="kart yigin">
+                <h2>En çok satanlar</h2>
+                <div class="tablo-kap"><table class="tablo">
+                    <thead><tr><th>Ürün</th><th class="sag">Adet</th><th class="sag">Net ciro</th><th class="sag">Kâr</th></tr></thead>
+                    <tbody id="cokSatan"></tbody></table></div>
+            </section>
+            <section class="kart yigin">
+                <h2>Kategori kârlılığı</h2>
+                <div id="kategori" class="yigin" style="gap:12px"></div>
+                <span class="kucuk soluk">Marj = net kâr / net ciro. İadeler ve fireler düşülmüştür.</span>
+            </section>
+            <section class="kart yigin">
+                <h2>İndirim önerisi · 60 günde az satılanlar</h2>
+                <div id="indirim" class="yigin" style="gap:10px"></div>
+                <span class="kucuk soluk">%15 indirim önerilir, fiyat alış fiyatının altına inmez. Uygulanınca ürün kasadaki "Fiyatı değişenler" listesine düşer.</span>
+            </section>
+            <section class="kart yigin">
+                <h2>Yavaş satanlar · 30 gündür satılmayan</h2>
+                <div id="yavas" class="yigin" style="gap:10px"></div>
+            </section>
+            <section class="kart yigin">
+                <h2>Karşılanamayan talepler</h2>
+                <span class="kucuk soluk">Stokta yokken müşterilerin istediği ürünler (son 90 gün)</span>
+                <div id="talep" class="yigin" style="gap:4px"></div>
+                <a href="/siparisler.html" style="font-weight:600;color:var(--vurgu-koyu)">Siparişlere git →</a>
+            </section>
+        </div>
+    </main>
+</div>
+<script src="/js/ortak.js"></script>
+<script src="/js/raporlar.js"></script>
+</body>
+</html>

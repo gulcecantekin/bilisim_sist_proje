@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Yönetici · Fire raporu | Züccaciye</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="/css/stil.css" rel="stylesheet">
+</head>
+<body>
+<div class="duzen">
+    <nav id="menu" class="yan-menu"></nav>  <!-- ortak.js menüyü buraya çizer -->
+    <main class="icerik">
+
+        <header class="sayfa-baslik">
+            <div>
+                <h1>Fire raporu</h1>
+                <p>Bildirilen fireler. Bildirildiği anda stoktan düşer; yanlış kayıtları buradan geri alabilirsiniz.</p>
+            </div>
+            <div class="cipler" id="filtre" role="group" aria-label="Dönem"></div>
+        </header>
+        <div class="ozet-kartlar" id="kpi"></div>
+        <div class="iki-sutun">
+            <section class="kart sik genis">
+                <div class="tablo-kap">
+                    <table class="tablo">
+                        <thead><tr><th>Zaman</th><th>Ürün</th><th>Neden</th><th class="sag">Kayıp</th><th><span class="sr">İşlem</span></th></tr></thead>
+                        <tbody id="liste"></tbody>
+                    </table>
+                </div>
+                <div id="listeBilgi" class="bos" hidden></div>
+            </section>
+            <aside class="dar kart yigin">
+                <h2>Nedene göre kayıp</h2>
+                <div id="nedenler" class="yigin" style="gap:12px"></div>
+                <span class="kucuk soluk">Kayıp, ürünün alış fiyatıyla hesaplanır. Geri alınan kayıt silinmez, "geri alındı" olarak işaretlenir ve adet stoğa geri eklenir. Takım bozma firesi geri alınamaz.</span>
+            </aside>
+        </div>
+    </main>
+</div>
+<script src="/js/ortak.js"></script>
+<script src="/js/fire-raporu.js"></script>
+</body>
+</html>

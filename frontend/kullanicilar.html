@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Yönetici · Kullanıcılar | Züccaciye</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="/css/stil.css" rel="stylesheet">
+</head>
+<body>
+<div class="duzen">
+    <nav id="menu" class="yan-menu"></nav>  <!-- ortak.js menüyü buraya çizer -->
+    <main class="icerik">
+
+        <header class="sayfa-baslik">
+            <div>
+                <h1>Kullanıcılar</h1>
+                <p>Dükkanın ortak Kasa hesabı ve yönetici hesabı.</p>
+            </div>
+        </header>
+        <div class="yigin" style="max-width:860px">
+            <section class="kart yigin">
+                <div class="satir arala"><h2>Kasa hesabı</h2><span class="pill sari">Kullanımda</span></div>
+                <p style="margin:0;font-size:14px" class="soluk">Tüm çalışanlar satış, stok girişi, iade ve fire işlemlerini bu ortak hesapla yapar.</p>
+                <div id="kasalar" class="yigin" style="gap:16px"></div>
+                <span class="kucuk soluk">İşten ayrılan biri olursa kasa şifresini değiştirmeniz yeterli. Yeni şifre bir sonraki girişte geçerli olur.</span>
+            </section>
+            <section class="kart yigin">
+                <h2>Yönetici hesabı</h2>
+                <div id="yoneticiler" class="yigin" style="gap:10px"></div>
+                <form id="kendiSifre" class="yigin" style="padding-top:14px;border-top:1px solid var(--kenarlik)" novalidate>
+                    <span style="font-size:13px;font-weight:600">Kendi şifremi değiştir</span>
+                    <div class="form-izgara">
+                        <div class="alan"><label for="eskiSifre">Mevcut şifre</label><input id="eskiSifre" class="girdi" type="password" autocomplete="current-password"></div>
+                        <div class="alan"><label for="yeniSifre">Yeni şifre</label><input id="yeniSifre" class="girdi" type="password" autocomplete="new-password" minlength="6"></div>
+                    </div>
+                    <div><button type="submit" class="btn">Şifremi değiştir</button></div>
+                </form>
+            </section>
+        </div>
+    </main>
+</div>
+<script src="/js/ortak.js"></script>
+<script src="/js/kullanicilar.js"></script>
+</body>
+</html>

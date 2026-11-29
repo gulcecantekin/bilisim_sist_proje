@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Yönetici · Satışlar | Züccaciye</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="/css/stil.css" rel="stylesheet">
+</head>
+<body>
+<div class="duzen">
+    <nav id="menu" class="yan-menu"></nav>  <!-- ortak.js menüyü buraya çizer -->
+    <main class="icerik">
+
+        <header class="sayfa-baslik">
+            <div>
+                <h1>Satışlar</h1>
+                <p>Dükkanın tüm satışları ve ödeme yöntemine göre toplamlar.</p>
+            </div>
+            <div class="cipler" id="filtre" role="group" aria-label="Dönem"></div>
+        </header>
+        <div class="ozet-kartlar" id="kpi"></div>
+        <div class="iki-sutun">
+            <section class="kart genis yigin">
+                <h2>Satış listesi</h2>
+                <div class="tablo-kap">
+                    <table class="tablo">
+                        <thead><tr><th>No</th><th>Zaman</th><th>Ödeme</th><th class="sag">Tutar</th></tr></thead>
+                        <tbody id="liste"></tbody>
+                    </table>
+                </div>
+                <div id="listeBilgi" class="bos" hidden></div>
+            </section>
+            <aside class="dar yigin">
+                <section class="kart yigin">
+                    <h2>Ödeme yöntemine göre</h2>
+                    <div id="odemeDagilim" class="yigin" style="gap:12px"></div>
+                </section>
+                <section class="kart yigin" id="detay">
+                    <div class="bos">Ürünlerini görmek için listeden bir satış seçin.</div>
+                </section>
+            </aside>
+        </div>
+    </main>
+</div>
+<script src="/js/ortak.js"></script>
+<script src="/js/satislar.js"></script>
+</body>
+</html>

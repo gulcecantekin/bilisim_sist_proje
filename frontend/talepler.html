@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Müşteri talepleri | Züccaciye</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="/css/stil.css" rel="stylesheet">
+</head>
+<body>
+<div class="duzen">
+    <nav id="menu" class="yan-menu"></nav>  <!-- ortak.js menüyü buraya çizer -->
+    <main class="icerik">
+
+        <header class="sayfa-baslik">
+            <div>
+                <h1>Müşteri talepleri</h1>
+                <p>Stokta olmayan ürünü isteyen müşterileri kaydedin, ürün gelince haber verin.</p>
+            </div>
+        </header>
+        <section class="kart vurgulu yigin">
+            <div class="satir arala"><h2>Ürünü geldi, haber verilecek (<span id="hazirSayi">0</span>)</h2><span class="kucuk soluk">Ürün stoğa girince buraya otomatik düşer</span></div>
+            <div id="hazir" class="yigin" style="gap:10px"></div>
+        </section>
+        <div class="iki-sutun">
+            <div class="genis yigin">
+                <section class="kart yigin">
+                    <h2>Bekleyen talepler (<span id="bekleyenSayi">0</span>)</h2>
+                    <div class="tablo-kap">
+                        <table class="tablo">
+                            <thead><tr><th>Müşteri</th><th>Ürün</th><th>Talep</th><th><span class="sr">İşlem</span></th></tr></thead>
+                            <tbody id="bekleyen"></tbody>
+                        </table>
+                    </div>
+                </section>
+                <section class="kart yigin">
+                    <h2>Haber verilenler (<span id="bildirilenSayi">0</span>)</h2>
+                    <p class="kucuk soluk" style="margin:0">Müşteri gelip ürünü aldığında "Aldı" ile kapatın.</p>
+                    <div class="tablo-kap">
+                        <table class="tablo">
+                            <thead><tr><th>Müşteri</th><th>Ürün</th><th>Haber verildi</th><th><span class="sr">İşlem</span></th></tr></thead>
+                            <tbody id="bildirilen"></tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+            <form class="dar kart yigin" id="talepFormu" novalidate>
+                <h2>Yeni talep</h2>
+                <div class="alan">
+                    <label for="arama">Ürün (barkod veya ad)</label>
+                    <div class="arama-kap"><input id="arama" class="girdi" type="search" placeholder="Ürün arayın…"></div>
+                </div>
+                <div id="seciliUrun" class="bilgi" hidden></div>
+                <div class="alan"><label for="telefon">Telefon</label><input id="telefon" class="girdi" type="tel" placeholder="05__ ___ __ __" required></div>
+                <div class="alan"><label for="adSoyad">Ad soyad</label><input id="adSoyad" class="girdi" type="text" required>
+                    <span class="ipucu" id="musteriBilgi">Aynı telefonla kayıtlı müşteri varsa otomatik bulunur.</span></div>
+                <div class="alan"><label for="talepAdet">Adet</label><input id="talepAdet" class="girdi" type="number" min="1" value="1"></div>
+                <p class="kucuk soluk" style="margin:0">Bilgiler yalnızca ürün gelince haber vermek için kullanılır.</p>
+                <button type="submit" class="btn buyuk tam">Talebi kaydet</button>
+            </form>
+        </div>
+    </main>
+</div>
+<script src="/js/ortak.js"></script>
+<script src="/js/talepler.js"></script>
+</body>
+</html>

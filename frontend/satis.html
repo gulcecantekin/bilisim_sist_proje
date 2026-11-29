@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Satış | Züccaciye</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="/css/stil.css" rel="stylesheet">
+</head>
+<body>
+<div class="duzen">
+    <nav id="menu" class="yan-menu"></nav>  <!-- ortak.js menüyü buraya çizer -->
+    <main class="icerik">
+
+        <header class="sayfa-baslik">
+            <div>
+                <h1>Yeni satış</h1>
+                <p>Barkodu okutun ya da ürün adıyla arayın. Barkodu olmayan ürünler adıyla bulunur.</p>
+            </div>
+        </header>
+        <div class="iki-sutun">
+            <section class="kart genis yigin">
+                <div class="alan">
+                    <label for="arama">Barkod veya ürün adı</label>
+                    <div class="arama-kap"><input id="arama" class="arama" type="search" placeholder="Barkod okutun ya da ürün adı yazın…" autofocus></div>
+                </div>
+                <div class="tablo-kap">
+                    <table class="tablo">
+                        <thead><tr><th>Ürün</th><th class="orta">Adet</th><th class="sag">Birim</th><th class="sag">Tutar</th><th><span class="sr">Kaldır</span></th></tr></thead>
+                        <tbody id="sepetGovde"></tbody>
+                    </table>
+                    <div id="sepetBos" class="bos">Sepet boş. Ürün eklemek için barkod okutun.</div>
+                </div>
+            </section>
+            <aside class="dar yigin">
+                <section class="kart yigin">
+                    <h2>Ödeme</h2>
+                    <div class="ozet-satir"><span class="soluk">Ürün sayısı</span><b id="urunSayisi">0</b></div>
+                    <div class="toplam-satir"><span style="font-weight:600">Toplam</span><span class="buyuk fiyat" id="toplam">₺0,00</span></div>
+                    <div class="segment" role="group" aria-label="Ödeme yöntemi" id="odeme">
+                        <button type="button" data-odeme="nakit" aria-pressed="true">Nakit</button>
+                        <button type="button" data-odeme="kart" aria-pressed="false">Kart</button>
+                    </div>
+                    <button type="button" class="btn buyuk tam" id="tamamla" disabled>Satışı tamamla</button>
+                    <button type="button" class="btn metin" id="temizle">Sepeti temizle</button>
+                    <p class="kucuk soluk" style="margin:0">Fiyat değişikliği yalnızca yönetici panelinden yapılır.</p>
+                </section>
+                <section class="kart yigin" id="sonuc" hidden></section>
+            </aside>
+        </div>
+    </main>
+</div>
+<script src="/js/ortak.js"></script>
+<script src="/js/satis.js"></script>
+</body>
+</html>

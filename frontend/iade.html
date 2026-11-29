@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>İade al | Züccaciye</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="/css/stil.css" rel="stylesheet">
+</head>
+<body>
+<div class="duzen">
+    <nav id="menu" class="yan-menu"></nav>  <!-- ortak.js menüyü buraya çizer -->
+    <main class="icerik">
+
+        <header class="sayfa-baslik">
+            <div>
+                <h1>İade al</h1>
+                <p>İade edilen ürünü okutun, fişteki tarihi girin ve fişteki saate uyan satışı seçin.</p>
+            </div>
+        </header>
+        <section class="kart yigin">
+            <div class="satir" style="align-items:flex-end">
+                <div class="alan" style="flex:3 1 260px">
+                    <label for="arama">Ürün barkodu veya adı</label>
+                    <div class="arama-kap"><input id="arama" class="arama" type="search" placeholder="İade edilen ürünü okutun…"></div>
+                </div>
+                <div class="alan" style="flex:1 1 170px">
+                    <label for="tarih">Fişteki tarih</label>
+                    <input id="tarih" class="girdi" type="date" style="height:48px">
+                </div>
+            </div>
+            <div id="seciliUrun" class="bilgi" hidden></div>
+            <div id="satisAlani" class="yigin" hidden>
+                <span style="font-size:13px;font-weight:600" id="satisBaslik"></span>
+                <div class="kartlar" id="satislar"></div>
+            </div>
+        </section>
+        <div class="iki-sutun" id="detayAlani" hidden>
+            <section class="kart genis yigin">
+                <div class="satir arala"><h2 id="detayBaslik"></h2><span class="kucuk soluk" id="detayAlt"></span></div>
+                <div class="tablo-kap">
+                    <table class="tablo">
+                        <thead><tr><th style="width:40px"><span class="sr">Seç</span></th><th>Ürün</th><th class="sag">Satılan</th><th class="sag">İade edilen</th><th class="orta">İade adedi</th><th class="sag">Tutar</th></tr></thead>
+                        <tbody id="kalemler"></tbody>
+                    </table>
+                </div>
+                <span class="kucuk soluk">Aranan ürün otomatik işaretlenir. Satılandan ya da daha önce iade edilenden fazlası iade edilemez.</span>
+            </section>
+            <aside class="dar kart yigin">
+                <h2>İade özeti</h2>
+                <div class="ozet-satir"><span class="soluk">İade edilen adet</span><b id="iadeAdet">0</b></div>
+                <div class="toplam-satir"><span style="font-weight:600">Müşteriye ödenecek</span><span class="buyuk" id="iadeTutar">₺0,00</span></div>
+                <div class="yigin" role="group" aria-label="Ürün durumu" id="durum" style="gap:8px">
+                    <span style="font-size:13px;font-weight:600">Ürün durumu</span>
+                    <button type="button" class="secim" data-durum="saglam" aria-pressed="true"><b>Sağlam</b><span>Ürünler stoğa geri eklenir</span></button>
+                    <button type="button" class="secim" data-durum="kusurlu" aria-pressed="false"><b>Hasarlı</b><span>Stoğa eklenmez, fire olarak kaydedilir</span></button>
+                </div>
+                <button type="button" class="btn buyuk tam" id="iadeYap" disabled>İadeyi tamamla</button>
+                <p class="kucuk soluk" style="margin:0" id="odemeNotu"></p>
+            </aside>
+        </div>
+    </main>
+</div>
+<script src="/js/ortak.js"></script>
+<script src="/js/iade.js"></script>
+</body>
+</html>

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Ürün ara / stok | Züccaciye</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="/css/stil.css" rel="stylesheet">
+</head>
+<body>
+<div class="duzen">
+    <nav id="menu" class="yan-menu"></nav>  <!-- ortak.js menüyü buraya çizer -->
+    <main class="icerik">
+
+        <header class="sayfa-baslik">
+            <div>
+                <h1>Ürün ara / stok</h1>
+                <p>Müşteri bir ürünü sorduğunda fiyatını ve stokta olup olmadığını buradan bakın.</p>
+            </div>
+        </header>
+        <div class="satir">
+            <label for="arama" class="sr">Barkod veya ürün adı</label>
+            <input id="arama" class="arama" type="search" placeholder="Barkod, ürün adı veya marka yazın…" style="flex:1 1 320px;width:auto">
+            <div class="cipler" id="filtre" role="group" aria-label="Stok filtresi"></div>
+        </div>
+        <div class="iki-sutun">
+            <section class="kart sik genis">
+                <div class="tablo-kap">
+                    <table class="tablo">
+                        <thead><tr><th>Ürün</th><th class="sag">Fiyat</th><th class="sag">Stok</th></tr></thead>
+                        <tbody id="liste"></tbody>
+                    </table>
+                </div>
+                <div id="listeBilgi" class="bos" hidden></div>
+            </section>
+            <aside class="dar kart yigin" id="detay">
+                <div class="bos">Ayrıntısını görmek için listeden bir ürün seçin.</div>
+            </aside>
+        </div>
+    </main>
+</div>
+<script src="/js/ortak.js"></script>
+<script src="/js/urun-ara.js"></script>
+</body>
+</html>
