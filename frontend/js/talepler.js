@@ -35,8 +35,9 @@ async function yukle() {
           <span><b>${esc(t.ad_soyad)}</b> · ${esc(telefonYaz(t.telefon))}<br>
             <span class="kucuk soluk">${esc(urunAdi(t))} · ${t.adet} adet · talep: ${esc(kisaGun(t.talep_tarihi))} · şu an stokta ${t.stok_miktari}</span></span>
           <span class="satir" style="gap:8px">
-            ${t.whatsapp_link ? `<a class="btn kucuk" href="${esc(t.whatsapp_link)}" target="_blank" rel="noopener">WhatsApp ile yaz</a>` : ""}
-            <button type="button" class="btn kucuk cerceve" data-bildir="${t.id}">Haber verildi</button>
+                        ${t.whatsapp_link
+                ? `<a class="btn kucuk" href="${esc(t.whatsapp_link)}" target="_blank" rel="noopener" data-wa="${t.id}">WhatsApp ile yaz</a>`
+                : `<button type="button" class="btn kucuk cerceve" data-bildir="${t.id}">Haber verildi</button>`}
           </span>
         </div>`).join("") : `<div class="bos">Haber verilecek müşteri yok.</div>`;
 
@@ -61,7 +62,12 @@ async function yukle() {
               <button type="button" class="btn kucuk ikincil" data-iptal="${t.id}">Gelmedi</button></span></td>
         </tr>`).join("") : `<tr><td colspan="4" class="bos">Haber verilip bekleyen müşteri yok.</td></tr>`;
 }
-
+// WhatsApp ile yaz'a basılınca talebi otomatik "haber verildi" yap
+document.addEventListener("click", (e) => {
+    const link = e.target.closest("a[data-wa]");
+    if (!link) return;
+    durumDegistir(link.dataset.wa, "bildirildi", "WhatsApp açıldı, haber verildi olarak işaretlendi");
+});
 document.addEventListener("click", (e) => {
     const b = e.target.closest("button[data-bildir],button[data-iptal],button[data-tamam]");
     if (!b) return;
