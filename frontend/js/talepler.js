@@ -24,9 +24,12 @@ async function durumDegistir(id, durum, mesaj) {
 }
 
 async function yukle() {
-    const [hazir, bekleyen, bildirilen] = await Promise.all([
+        const [hazir, bekleyen, bildirilenTum] = await Promise.all([
         api("/api/talepler/hazir"), api("/api/talepler?durum=bekliyor"), api("/api/talepler?durum=bildirildi"),
     ]);
+        // Haber verilenler: sadece son 15 gün
+    const sinir = gunEkle(-15);
+    const bildirilen = bildirilenTum.filter(t => tarihOku(t.bildirim_tarihi) >= sinir);
     const hazirIdler = new Set(hazir.map(t => t.id));
 
     document.getElementById("hazirSayi").textContent = hazir.length;
@@ -56,11 +59,8 @@ async function yukle() {
         <tr>
           <td><div class="urun-adi">${esc(t.ad_soyad)}</div><div class="urun-alt">${esc(telefonYaz(t.telefon))}</div></td>
           <td>${esc(urunAdi(t))} <span class="urun-alt">· ${t.adet} adet</span></td>
-          <td class="urun-alt">${esc(tarihSaatYaz(t.bildirim_tarihi))}</td>
-          <td class="sag"><span class="satir" style="gap:6px;justify-content:flex-end">
-              <button type="button" class="btn kucuk" data-tamam="${t.id}">Aldı</button>
-              <button type="button" class="btn kucuk ikincil" data-iptal="${t.id}">Gelmedi</button></span></td>
-        </tr>`).join("") : `<tr><td colspan="4" class="bos">Haber verilip bekleyen müşteri yok.</td></tr>`;
+                    <td class="urun-alt">${esc(tarihSaatYaz(t.bildirim_tarihi))}</td>
+        </tr>`).join("") : `<tr><td colspan="3" class="bos">Haber verilen müşteri yok.</td></tr>`;
 }
 // WhatsApp ile yaz'a basılınca talebi otomatik "haber verildi" yap
 document.addEventListener("click", (e) => {
