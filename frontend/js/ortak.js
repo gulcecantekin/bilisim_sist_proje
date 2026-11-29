@@ -115,8 +115,8 @@ const MENULER = {
     yonetici: {
         ad: "Yönetici paneli",
         linkler: [
-            ["Özet (KDS)", "/yonetici.html"], ["Ürünler", "/urunler.html"], ["Siparişler", "/siparisler.html"],
-            ["Stok hareketleri", "/stok-hareketleri.html"], ["Satışlar", "/satislar.html"],
+            ["Özet (KDS)", "/yonetici.html"], ["Ürünler", "/urunler.html"], ["Fiyatı değişenler", "/fiyat-degisenler.html"],
+            ["Siparişler", "/siparisler.html"], ["Stok hareketleri", "/stok-hareketleri.html"], ["Satışlar", "/satislar.html"],
             ["Raporlar", "/raporlar.html"], ["Fire raporu", "/fire-raporu.html"], ["Kullanıcılar", "/kullanicilar.html"],
         ],
     },

@@ -50,7 +50,8 @@ document.getElementById("liste").addEventListener("change", async (e) => {
 });
 
 (async () => {
-    await sayfaHazirla("kasa");
+    const ben = await api("/api/auth/ben");
+    menuCiz(ben.rol === "yonetici" ? "yonetici" : "kasa", ben);
     cipCiz(document.getElementById("filtre"), [["bugun", "Bugün"], ["dun", "Dün"], ["bekleyen", "Etiketi bekleyenler"]],
         filtre, d => { filtre = d; yukle().catch(e => bildir(e.message, "hata")); });
     try { await yukle(); } catch (e) { bildir(e.message, "hata"); }
