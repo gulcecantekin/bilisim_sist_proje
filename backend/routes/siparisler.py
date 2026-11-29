@@ -85,8 +85,11 @@ def _kalemleri_coz(cur, kalemler):
     """[{"barkod" veya "urun_id", "adet"}] -> [(urun_id, adet)]; hata varsa (None, mesaj)."""
     sonuc = {}
     for k in kalemler:
-        adet = k.get("adet")
-        if not isinstance(adet, int) or adet <= 0:
+        try:
+            adet = int(k.get("adet"))
+        except (TypeError, ValueError):
+            adet = 0
+        if adet <= 0:
             return None, "Her kalemde pozitif tam sayı adet olmalı"
         if k.get("urun_id"):
             cur.execute("SELECT id FROM urunler WHERE id=%s", (k["urun_id"],))
@@ -97,7 +100,6 @@ def _kalemleri_coz(cur, kalemler):
             return None, f"Ürün bulunamadı: {k.get('barkod') or k.get('urun_id')}"
         sonuc[u["id"]] = sonuc.get(u["id"], 0) + adet
     return list(sonuc.items()), None
-
 
 @bp.post("")
 @yonetici_gerekli
