@@ -39,3 +39,13 @@ for (const form of document.querySelectorAll("form[data-rol]")) {
         }
     });
 }
+// Şifreyi göster / gizle
+document.querySelectorAll(".sifre-goster").forEach(function (buton) {
+    buton.addEventListener("click", function () {
+        const girdi = buton.parentElement.querySelector("input");
+        const gizli = girdi.type === "password";
+        girdi.type = gizli ? "text" : "password";
+        buton.textContent = gizli ? "Gizle" : "Göster";
+        buton.setAttribute("aria-label", gizli ? "Şifreyi gizle" : "Şifreyi göster");
+    });
+});

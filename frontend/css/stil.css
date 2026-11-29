@@ -246,3 +246,8 @@ table.tablo { width: 100%; border-collapse: collapse; font-size: 14px; }
   .icerik { padding: 0; }
   .kart { border: 0; }
 }
+/* Şifreyi göster */
+.sifre-kap { position: relative; }
+.sifre-kap .girdi { width: 100%; padding-right: 76px; }
+.sifre-goster { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); background: none; border: 0; padding: 6px 10px; border-radius: 8px; font-size: 13px; font-weight: 600; color: var(--metin-ikincil); cursor: pointer; }
+.sifre-goster:hover { background: var(--zemin-acik); color: var(--metin); }

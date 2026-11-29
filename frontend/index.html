@@ -30,7 +30,10 @@
                 </div>
                 <div class="alan">
                     <label for="kasaSifre">Şifre</label>
-                    <input class="girdi" id="kasaSifre" name="sifre" type="password" autocomplete="current-password" required>
+                    <div class="sifre-kap">
+                        <input class="girdi" id="kasaSifre" name="sifre" type="password" autocomplete="current-password" required>
+                        <button type="button" class="sifre-goster" aria-label="Şifreyi göster">Göster</button>
+                    </div>
                 </div>
                 <label class="onay"><input type="checkbox" name="beni_hatirla" checked> Bu bilgisayarda oturumu açık tut</label>
                 <button class="btn buyuk tam" type="submit">Kasayı aç</button>
@@ -50,7 +53,10 @@
                 </div>
                 <div class="alan">
                     <label for="yonSifre">Şifre</label>
-                    <input class="girdi" id="yonSifre" name="sifre" type="password" autocomplete="current-password" required>
+                    <div class="sifre-kap">
+                        <input class="girdi" id="yonSifre" name="sifre" type="password" autocomplete="current-password" required>
+                        <button type="button" class="sifre-goster" aria-label="Şifreyi göster">Göster</button>
+                    </div>
                 </div>
                 <button class="btn buyuk tam" type="submit">Yönetici olarak giriş yap</button>
             </form>
