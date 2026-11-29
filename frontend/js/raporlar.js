@@ -44,8 +44,11 @@ async function indirim() {
         <div class="liste-oge">
           <span style="min-width:0"><b>${esc(urunAdi(u))}</b><br>
             <span class="kucuk soluk">${u.stok_miktari} adet stokta · ${esc(u.aciklama)}</span><br>
-            <span class="kucuk"><span style="text-decoration:line-through" class="soluk">${tl(u.satis_fiyati)}</span> → <b class="fiyat">${tl(u.onerilen_fiyat)}</b></span></span>
-          <button type="button" class="btn kucuk" data-uygula="${u.id}">İndirimi uygula</button>
+                        <span class="kucuk">Şu an <b>${tl(u.satis_fiyati)}</b> · önerilen <b class="fiyat">${tl(u.onerilen_fiyat)}</b> · alış ${tl(u.alis_fiyati)}</span></span>
+          <span class="satir" style="gap:8px">
+            <input class="girdi" type="number" min="0" step="0.01" value="${Number(u.onerilen_fiyat)}" data-fiyat="${u.id}" aria-label="Yeni satış fiyatı" style="width:120px;height:36px">
+            <button type="button" class="btn kucuk" data-uygula="${u.id}" data-eski="${Number(u.satis_fiyati)}" data-alis="${Number(u.alis_fiyati)}">İndirimi uygula</button>
+          </span>
         </div>`).join("") : `<div class="bos">Şu an indirim önerilen ürün yok.</div>`;
 }
 
@@ -53,9 +56,15 @@ $("indirim").addEventListener("click", (e) => {
     const b = e.target.closest("button[data-uygula]");
     if (!b) return;
     butonIsle(b, async () => {
-        if (!confirm("İndirim uygulansın mı? Ürünün satış fiyatı hemen değişir.")) return;
-        const c = await api(`/api/kds/indirim-onerisi/${b.dataset.uygula}/uygula`, "POST", { oran: 15 });
-        bildir(`İndirim uygulandı: ${tl(c.eski_fiyat)} → ${tl(c.yeni_fiyat)}. Raf etiketi listesine eklendi.`, "basari", 7000);
+        const id = b.dataset.uygula;
+        const yeni = Number(document.querySelector(`input[data-fiyat="${id}"]`).value);
+        const eski = Number(b.dataset.eski), alis = Number(b.dataset.alis);
+        if (!yeni || yeni <= 0) throw new Error("Geçerli bir fiyat yazın");
+        if (yeni >= eski) throw new Error("Yeni fiyat şu anki fiyattan düşük olmalı");
+        if (yeni < alis && !confirm(`Bu fiyat alış fiyatının (${tl(alis)}) altında, zararına satış olur. Yine de uygulansın mı?`)) return;
+        if (!confirm(`Satış fiyatı ${tl(eski)} → ${tl(yeni)} olarak değişsin mi?`)) return;
+        await api("/api/urunler/" + id, "PUT", { satis_fiyati: yeni });
+        bildir(`İndirim uygulandı: ${tl(eski)} → ${tl(yeni)}. Fiyatı değişenler listesine eklendi.`, "basari", 7000);
         await indirim();
     });
 });
