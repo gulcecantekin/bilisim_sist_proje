@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Yönetici · Siparişler | Züccaciye</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="/css/stil.css" rel="stylesheet">
+</head>
+<body>
+<div class="duzen">
+    <nav id="menu" class="yan-menu"></nav>  <!-- ortak.js menüyü buraya çizer -->
+    <main class="icerik">
+
+        <header class="sayfa-baslik">
+            <div>
+                <h1>Siparişler</h1>
+                <p>Kritik stoğa düşen ürünler için sipariş hazırlayın, tedarikçiye gönderdikten sonra siparişi verildi olarak işaretleyin.</p>
+            </div>
+        </header>
+        <div role="alert" class="uyari-kutu" id="uyari" hidden></div>
+        <section class="kart yigin">
+            <div class="satir arala">
+                <h2>Sipariş verilmesi gerekenler</h2>
+                <span class="kucuk soluk" id="tedarikBilgi"></span>
+            </div>
+            <div class="tablo-kap">
+                <table class="tablo">
+                    <thead><tr><th style="width:40px"><span class="sr">Seç</span></th><th>Ürün</th><th class="sag">Stok</th><th class="sag">Hedef</th><th class="sag">Yoldaki</th><th class="orta">Sipariş adedi</th><th>Bekleyen talep</th></tr></thead>
+                    <tbody id="oneri"></tbody>
+                </table>
+            </div>
+            <div class="satir arala">
+                <span>Seçili: <b id="seciliSayi">0 ürün</b></span>
+                <div class="satir">
+                    <button type="button" class="btn ikincil" id="taslakBtn">Taslak olarak kaydet</button>
+                    <button type="button" class="btn" id="verBtn">Sipariş oluştur ve gönder</button>
+                </div>
+            </div>
+        </section>
+        <section class="kart yigin" id="metinKart" hidden>
+            <h2>Tedarikçiye gönderilecek sipariş</h2>
+            <textarea id="metin" class="girdi" rows="6" readonly></textarea>
+            <div class="satir">
+                <button type="button" class="btn ikincil" id="kopyalaBtn">Metni kopyala</button>
+                <a class="btn" id="whatsappBtn" target="_blank" rel="noopener" hidden>WhatsApp ile gönder</a>
+            </div>
+            <p class="kucuk soluk" style="margin:0">Sipariş "verildi" olarak işaretlendi. Ürünler gelince kasadaki Stok girişi ekranında bu sipariş seçilerek teslim alınır.</p>
+        </section>
+        <section class="kart yigin">
+            <div class="satir arala"><h2>Siparişler</h2><div class="cipler" id="filtre" role="group" aria-label="Durum"></div></div>
+            <div id="siparisler" class="yigin" style="gap:10px"></div>
+            <p class="kucuk soluk" style="margin:0">5 günden uzun süredir gelmeyen siparişler "gecikti" olarak görünür.</p>
+        </section>
+    </main>
+</div>
+<script src="/js/ortak.js"></script>
+<script src="/js/siparisler.js"></script>
+</body>
+</html>

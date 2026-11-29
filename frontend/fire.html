@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Fire bildir | Züccaciye</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="/css/stil.css" rel="stylesheet">
+</head>
+<body>
+<div class="duzen">
+    <nav id="menu" class="yan-menu"></nav>  <!-- ortak.js menüyü buraya çizer -->
+    <main class="icerik">
+
+        <header class="sayfa-baslik">
+            <div>
+                <h1>Fire bildir</h1>
+                <p>Kırılan ya da satılamayacak ürünleri bildirin. Bildirdiğiniz anda stoktan düşülür ve yönetici fire raporunda görür.</p>
+            </div>
+        </header>
+        <div class="iki-sutun">
+            <section class="kart genis yigin" style="flex-basis:420px">
+                <h2>Yeni bildirim</h2>
+                <div class="segment" role="group" aria-label="Bildirim türü" id="tur">
+                    <button type="button" data-tur="urun" aria-pressed="true">Ürün kırıldı</button>
+                    <button type="button" data-tur="takim" aria-pressed="false">Takım bozuldu</button>
+                </div>
+                <div class="alan">
+                    <label for="arama" id="aramaEtiket">Ürün (barkod veya ad)</label>
+                    <div class="arama-kap"><input id="arama" class="arama" type="search" placeholder="Barkod okutun ya da ürün adı yazın…"></div>
+                </div>
+                <div id="seciliUrun" class="bilgi" hidden></div>
+
+                <form id="urunFormu" class="yigin" novalidate>
+                    <div class="form-izgara">
+                        <div class="alan"><label for="adet">Adet</label><input id="adet" class="girdi" type="number" min="1" value="1"></div>
+                        <div class="alan"><label for="neden">Neden</label>
+                            <select id="neden" class="girdi">
+                                <option value="rafta_kirildi">Rafta kırıldı</option>
+                                <option value="nakliye_hasari">Nakliye hasarı</option>
+                                <option value="diger">Diğer</option>
+                            </select></div>
+                    </div>
+                    <div class="alan"><label for="aciklama">Not <span class="soluk" style="font-weight:400">(isteğe bağlı)</span></label><input id="aciklama" class="girdi" type="text" placeholder="ör. Rafa dizerken düştü"></div>
+                    <span class="kucuk soluk">Takımın sadece bir parçası kırıldıysa üstten <b>Takım bozuldu</b> seçeneğini kullanın.</span>
+                    <button type="submit" class="btn buyuk tam" disabled>Fireyi bildir</button>
+                </form>
+
+                <form id="takimFormu" class="yigin" novalidate hidden>
+                    <div class="form-izgara">
+                        <div class="alan"><label for="kirik">Kırılan parça sayısı</label><input id="kirik" class="girdi" type="number" min="1" value="1"></div>
+                        <div class="alan"><label for="takimNeden">Neden</label>
+                            <select id="takimNeden" class="girdi">
+                                <option value="rafta_kirildi">Rafta kırıldı</option>
+                                <option value="nakliye_hasari">Nakliye hasarı</option>
+                                <option value="kusurlu_iade">Kusurlu iade</option>
+                                <option value="diger">Diğer</option>
+                            </select></div>
+                    </div>
+                    <div class="yigin" role="group" aria-label="Kalan parçalar" id="kalanSekli" style="gap:8px">
+                        <span style="font-size:13px;font-weight:600">Sağlam kalan parçalar nasıl satılacak?</span>
+                        <button type="button" class="secim" data-sekil="kucuk" aria-pressed="true"><b>Daha küçük takım olarak</b><span>ör. 6'lı takım → 5'li takım</span></button>
+                        <button type="button" class="secim" data-sekil="tekli" aria-pressed="false"><b>Tek tek</b><span>ör. 5 adet tekli çay bardağı</span></button>
+                    </div>
+                    <div id="kucukAlanlar" class="form-izgara">
+                        <div class="alan"><label for="kalanParca">Kalan parça</label><input id="kalanParca" class="girdi" type="number" min="0"></div>
+                        <div class="alan"><label for="yeniVaryant">Yeni varyant adı</label><input id="yeniVaryant" class="girdi" type="text" placeholder="ör. 5 kişilik"></div>
+                        <div class="alan"><label for="kucukFiyat">Satış fiyatı (₺)</label><input id="kucukFiyat" class="girdi" type="number" min="0" step="0.01" placeholder="Boş: otomatik"></div>
+                    </div>
+                    <div id="tekliAlanlar" class="yigin" hidden>
+                        <div class="form-izgara">
+                            <div class="alan"><label for="p1Adi">Parça adı</label><input id="p1Adi" class="girdi" type="text" placeholder="ör. Çay bardağı"></div>
+                            <div class="alan"><label for="p1Adet">Adet</label><input id="p1Adet" class="girdi" type="number" min="1"></div>
+                            <div class="alan"><label for="p1Fiyat">Tanesi (₺)</label><input id="p1Fiyat" class="girdi" type="number" min="0" step="0.01" placeholder="Boş: otomatik"></div>
+                        </div>
+                        <div class="form-izgara">
+                            <div class="alan"><label for="p2Adi">2. parça adı <span class="soluk" style="font-weight:400">(varsa)</span></label><input id="p2Adi" class="girdi" type="text" placeholder="ör. Çay tabağı"></div>
+                            <div class="alan"><label for="p2Adet">Adet</label><input id="p2Adet" class="girdi" type="number" min="0"></div>
+                            <div class="alan"><label for="p2Fiyat">Tanesi (₺)</label><input id="p2Fiyat" class="girdi" type="number" min="0" step="0.01" placeholder="Boş: otomatik"></div>
+                        </div>
+                    </div>
+                    <div class="alan"><label for="takimAciklama">Not <span class="soluk" style="font-weight:400">(isteğe bağlı)</span></label><input id="takimAciklama" class="girdi" type="text" placeholder="ör. 1 bardak kırık"></div>
+                    <div class="bilgi" id="takimOzet">Sadece kırılan parçalar fire sayılır. Sağlam parçalar yeni ürün olarak stoğa eklenir. <b>Takım bozma geri alınamaz.</b></div>
+                    <button type="submit" class="btn buyuk tam" disabled>Takım bozmayı kaydet</button>
+                </form>
+            </section>
+            <aside class="dar kart yigin">
+                <h2>Bu oturumda yapılan bildirimler</h2>
+                <div id="sonBildirimler" class="yigin" style="gap:10px"></div>
+                <p class="kucuk soluk" style="margin:0">Yanlış bir bildirim yaptıysanız yöneticinize söyleyin; yönetici fire raporundan geri alabilir. Takım bozma geri alınamaz.</p>
+            </aside>
+        </div>
+    </main>
+</div>
+<script src="/js/ortak.js"></script>
+<script src="/js/fire.js"></script>
+</body>
+</html>

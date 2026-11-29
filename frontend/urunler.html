@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Yönetici · Ürünler | Züccaciye</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="/css/stil.css" rel="stylesheet">
+</head>
+<body>
+<div class="duzen">
+    <nav id="menu" class="yan-menu"></nav>  <!-- ortak.js menüyü buraya çizer -->
+    <main class="icerik">
+
+        <header class="sayfa-baslik">
+            <div>
+                <h1>Ürünler</h1>
+                <p>Ürün ekleyin, fiyat ve kritik stok eşiğini düzenleyin.</p>
+            </div>
+            <button type="button" class="btn" id="yeniBtn">+ Yeni ürün</button>
+        </header>
+        <div class="satir">
+            <label for="arama" class="sr">Ürün ara</label>
+            <input id="arama" class="arama" type="search" placeholder="Barkod, ürün adı veya marka…" style="flex:1 1 300px;width:auto">
+            <div class="cipler" id="filtre" role="group" aria-label="Filtre"></div>
+        </div>
+        <div class="iki-sutun">
+            <section class="kart sik genis">
+                <div class="tablo-kap">
+                    <table class="tablo">
+                        <thead><tr><th>Ürün</th><th class="sag">Alış</th><th class="sag">Satış</th><th class="sag">Kâr</th><th class="sag">Stok</th></tr></thead>
+                        <tbody id="liste"></tbody>
+                    </table>
+                </div>
+                <div id="listeBilgi" class="bos" hidden></div>
+            </section>
+            <form class="dar kart yigin" id="form" novalidate>
+                <h2 id="formBaslik">Ürünü düzenle</h2>
+                <div id="formBos" class="bos">Düzenlemek için listeden bir ürün seçin ya da yeni ürün ekleyin.</div>
+                <div id="formAlanlar" class="yigin" hidden>
+                    <div class="form-izgara">
+                        <div class="alan"><label for="marka">Marka</label><select id="marka" class="girdi"></select></div>
+                        <div class="alan"><label for="kategori">Kategori</label><select id="kategori" class="girdi"></select></div>
+                    </div>
+                    <div class="alan"><label for="urunAdi">Ürün adı</label><input id="urunAdi" class="girdi" type="text"></div>
+                    <div class="form-izgara">
+                        <div class="alan"><label for="varyant">Varyant</label><input id="varyant" class="girdi" type="text" placeholder="ör. 6'lı, 24 cm"></div>
+                        <div class="alan"><label for="paket">Paket adedi</label><input id="paket" class="girdi" type="number" min="1"></div>
+                    </div>
+                    <div class="alan"><label for="barkod">Barkod <span class="soluk" style="font-weight:400">(barkodsuz üründe boş bırakın)</span></label><input id="barkod" class="girdi" type="text"></div>
+                    <div class="form-izgara">
+                        <div class="alan"><label for="alis">Alış (₺)</label><input id="alis" class="girdi" type="number" min="0" step="0.01"></div>
+                        <div class="alan"><label for="satisF">Satış (₺)</label><input id="satisF" class="girdi" type="number" min="0" step="0.01" style="border:2px solid var(--vurgu)"></div>
+                    </div>
+                    <div class="form-izgara">
+                        <div class="alan"><label for="esik">Kritik eşik</label><input id="esik" class="girdi" type="number" min="0"></div>
+                        <div class="alan"><label for="hedef">Hedef stok</label><input id="hedef" class="girdi" type="number" min="0"></div>
+                        <div class="alan" id="acilisAlan" hidden><label for="acilis">Açılış stoğu</label><input id="acilis" class="girdi" type="number" min="0" value="0"></div>
+                    </div>
+                    <p class="bilgi" style="margin:0" id="fiyatNotu">Satış fiyatını değiştirirseniz ürün kasadaki <b>Fiyatı değişenler</b> listesine düşer ve raf etiketinin yenilenmesi istenir.</p>
+                    <div class="satir">
+                        <button type="submit" class="btn" style="flex:1">Kaydet</button>
+                        <button type="button" class="btn ikincil" id="aktiflikBtn">Satıştan kaldır</button>
+                    </div>
+                    <span class="kucuk soluk">Ürünler silinmez, satıştan kaldırılır; böylece geçmiş satış ve stok kayıtları bozulmaz.</span>
+                    <div id="fiyatGecmisi" class="yigin" style="gap:6px"></div>
+                </div>
+            </form>
+        </div>
+    </main>
+</div>
+<script src="/js/ortak.js"></script>
+<script src="/js/urunler.js"></script>
+</body>
+</html>

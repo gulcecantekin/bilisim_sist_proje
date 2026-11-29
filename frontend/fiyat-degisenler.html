@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Fiyatı değişenler | Züccaciye</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="/css/stil.css" rel="stylesheet">
+</head>
+<body>
+<div class="duzen">
+    <nav id="menu" class="yan-menu"></nav>  <!-- ortak.js menüyü buraya çizer -->
+    <main class="icerik">
+
+        <header class="sayfa-baslik">
+            <div>
+                <h1>Fiyatı değişenler</h1>
+                <p>Yönetici bu ürünlerin fiyatını değiştirdi. Raftaki eski fiyat etiketini yenisiyle değiştirin ve satırdaki kutucuğu işaretleyin.</p>
+            </div>
+            <button type="button" class="btn ikincil" onclick="window.print()">Listeyi yazdır</button>
+        </header>
+        <div class="satir arala">
+            <div class="cipler" id="filtre" role="group" aria-label="Tarih"></div>
+            <div class="satir" style="gap:10px;font-size:14px">
+                <span>Etiketi yenilenen: <b id="sayac">0 / 0 ürün</b></span>
+                <div class="cubuk-iz" style="width:140px"><div id="cubuk" style="width:0"></div></div>
+            </div>
+        </div>
+        <section class="kart sik">
+            <div class="tablo-kap">
+                <table class="tablo">
+                    <thead><tr><th>Ürün</th><th class="sag">Eski fiyat</th><th class="sag">Yeni fiyat</th><th class="sag">Fark</th><th>Değişiklik</th><th class="orta">Etiket yenilendi</th></tr></thead>
+                    <tbody id="liste"></tbody>
+                </table>
+            </div>
+            <div id="listeBilgi" class="bos" hidden></div>
+        </section>
+        <p class="kucuk soluk" style="margin:0">Fiyatları yalnızca yönetici değiştirebilir. Satış ekranı her zaman yeni fiyatı kullanır; bu liste sadece raftaki etiketler içindir.</p>
+    </main>
+</div>
+<script src="/js/ortak.js"></script>
+<script src="/js/fiyat-degisenler.js"></script>
+</body>
+</html>

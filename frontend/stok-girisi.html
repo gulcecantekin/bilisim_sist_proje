@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Stok girişi | Züccaciye</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="/css/stil.css" rel="stylesheet">
+</head>
+<body>
+<div class="duzen">
+    <nav id="menu" class="yan-menu"></nav>  <!-- ortak.js menüyü buraya çizer -->
+    <main class="icerik">
+
+        <header class="sayfa-baslik">
+            <div>
+                <h1>Stok girişi</h1>
+                <p>Gelen ürünleri barkodla ya da adıyla ekleyin, sağlam ve kırık gelen adetleri girin, kaydedin.</p>
+            </div>
+        </header>
+        <div class="iki-sutun">
+            <section class="kart genis yigin">
+                <div class="form-izgara">
+                    <div class="alan">
+                        <label for="siparis">Gelen sipariş</label>
+                        <select id="siparis" class="girdi"><option value="">Siparişsiz giriş</option></select>
+                        <span class="ipucu">Sipariş seçilirse ürünleri listeye otomatik eklenir.</span>
+                    </div>
+                </div>
+                <div class="alan">
+                    <label for="arama">Barkod veya ürün adı</label>
+                    <div class="arama-kap"><input id="arama" class="arama" type="search" placeholder="Barkod okutun ya da ürün adı yazın…"></div>
+                    <span class="ipucu">Sistemde hiç olmayan yeni ürünü yalnızca yönetici ekleyebilir.</span>
+                </div>
+                <div class="tablo-kap">
+                    <table class="tablo">
+                        <thead><tr><th>Ürün</th><th class="sag">Mevcut</th><th class="orta">Sağlam gelen</th><th class="orta">Kırık gelen</th><th class="sag">Yeni stok</th><th><span class="sr">Kaldır</span></th></tr></thead>
+                        <tbody id="liste"></tbody>
+                    </table>
+                    <div id="listeBos" class="bos">Henüz ürün eklenmedi.</div>
+                </div>
+            </section>
+            <aside class="dar yigin">
+                <section class="kart yigin">
+                    <h2>Giriş özeti</h2>
+                    <div class="ozet-satir"><span class="soluk">Ürün çeşidi</span><b id="cesit">0</b></div>
+                    <div class="ozet-satir"><span class="soluk">Sağlam gelen</span><b id="saglamToplam">0</b></div>
+                    <div class="ozet-satir"><span class="soluk">Kırık gelen (fire)</span><b id="kirikToplam">0</b></div>
+                    <div class="ozet-satir"><span class="soluk">Tarih</span><b id="bugun"></b></div>
+                    <button type="button" class="btn buyuk tam" id="kaydet" disabled>Stok girişini kaydet</button>
+                </section>
+                <section class="yigin" id="sonuc" hidden></section>
+            </aside>
+        </div>
+    </main>
+</div>
+<script src="/js/ortak.js"></script>
+<script src="/js/stok-girisi.js"></script>
+</body>
+</html>

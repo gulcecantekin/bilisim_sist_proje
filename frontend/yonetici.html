@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Yönetici · Özet | Züccaciye</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="/css/stil.css" rel="stylesheet">
+</head>
+<body>
+<div class="duzen">
+    <nav id="menu" class="yan-menu"></nav>  <!-- ortak.js menüyü buraya çizer -->
+    <main class="icerik">
+
+        <header class="sayfa-baslik">
+            <div>
+                <h1>Günün özeti</h1>
+                <p>Karar destek panosu · <span id="bugun"></span></p>
+            </div>
+            <div class="satir">
+                <a class="btn ikincil" href="/raporlar.html">Raporlar</a>
+                <a class="btn" href="/urunler.html?yeni=1">+ Yeni ürün</a>
+            </div>
+        </header>
+        <div class="ozet-kartlar" id="kpi"></div>
+        <section class="kart yigin">
+            <div class="satir arala">
+                <h2>Sipariş önerisi</h2>
+                <span class="kucuk soluk">Kritik stoktaki ve henüz siparişte olmayan ürünler · hedef stok − mevcut − yoldaki</span>
+            </div>
+            <div class="tablo-kap">
+                <table class="tablo">
+                    <thead><tr><th>Ürün</th><th class="sag">Stok</th><th class="sag">Kritik eşik</th><th class="sag">Yoldaki</th><th class="sag">Önerilen sipariş</th><th>Bekleyen talep</th></tr></thead>
+                    <tbody id="oneri"></tbody>
+                </table>
+            </div>
+            <a href="/siparisler.html" style="font-weight:600;color:var(--vurgu-koyu)">Siparişlere git →</a>
+        </section>
+        <div class="izgara">
+            <section class="kart yigin">
+                <h2>Çok satanlar · son 30 gün</h2>
+                <div id="cokSatan" class="yigin" style="gap:12px"></div>
+            </section>
+            <section class="kart yigin">
+                <div class="satir arala"><h2>Son fireler · 7 gün</h2><a href="/fire-raporu.html" class="kucuk">Fire raporu</a></div>
+                <div id="sonFire" class="yigin" style="gap:10px"></div>
+                <h2 style="margin-top:8px">Yavaş satanlar</h2>
+                <p id="yavas" class="soluk" style="margin:0;font-size:14px;line-height:1.6"></p>
+            </section>
+        </div>
+    </main>
+</div>
+<script src="/js/ortak.js"></script>
+<script src="/js/yonetici.js"></script>
+</body>
+</html>

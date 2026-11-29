@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Yönetici · Stok hareketleri | Züccaciye</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="/css/stil.css" rel="stylesheet">
+</head>
+<body>
+<div class="duzen">
+    <nav id="menu" class="yan-menu"></nav>  <!-- ortak.js menüyü buraya çizer -->
+    <main class="icerik">
+
+        <header class="sayfa-baslik">
+            <div>
+                <h1>Stok hareketleri</h1>
+                <p>Her ürünün stoğundaki giriş ve çıkışlar: ne zaman ve neden. Son 300 hareket gösterilir.</p>
+            </div>
+        </header>
+        <div class="satir">
+            <div class="arama-kap" style="flex:1 1 300px"><label for="arama" class="sr">Ürün ara</label><input id="arama" class="arama" type="search" placeholder="Tek bir ürünün hareketleri için ürün arayın…"></div>
+            <button type="button" class="btn ikincil" id="urunTemizle" hidden>Tüm ürünler</button>
+        </div>
+        <div class="cipler" id="filtre" role="group" aria-label="Hareket türü"></div>
+        <section class="kart sik">
+            <div class="tablo-kap">
+                <table class="tablo">
+                    <thead><tr><th>Zaman</th><th>Ürün</th><th>Hareket</th><th class="sag">Miktar</th><th>Açıklama</th></tr></thead>
+                    <tbody id="liste"></tbody>
+                </table>
+            </div>
+            <div id="listeBilgi" class="bos" hidden></div>
+        </section>
+        <p class="kucuk soluk" style="margin:0">Bu sayfa yalnızca görüntüleme içindir. Stok; satış, stok girişi, iade, fire ve takım bozma işlemleriyle değişir, elle düzeltilmez.</p>
+    </main>
+</div>
+<script src="/js/ortak.js"></script>
+<script src="/js/stok-hareketleri.js"></script>
+</body>
+</html>
