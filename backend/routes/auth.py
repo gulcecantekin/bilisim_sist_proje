@@ -10,7 +10,7 @@ bp = Blueprint("auth", __name__)
 
 @bp.post("/giris")
 def giris():
-    """Gövde: {"kullanici_adi": "yonetici", "sifre": "yonetici123"}"""
+    """Gövde: {"kullanici_adi": "yonetici", "sifre": "Yonetici123", "beni_hatirla": true}"""
     veri = request.get_json(silent=True) or {}
     k = sorgu("SELECT * FROM kullanicilar WHERE kullanici_adi=%s",
               (veri.get("kullanici_adi", ""),), tek=True)
@@ -18,6 +18,7 @@ def giris():
         return jsonify({"hata": "Kullanıcı adı veya şifre hatalı"}), 401
 
     session.clear()
+    session.permanent = bool(veri.get("beni_hatirla"))  # "Oturumu açık tut" kutusu
     session["kullanici_id"] = k["id"]
     session["rol"] = k["rol"]
     session["ad_soyad"] = k["ad_soyad"]

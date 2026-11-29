@@ -1,5 +1,6 @@
 """Uygulamanın giriş noktası. Çalıştırmak için:  python app.py"""
 import os
+from datetime import timedelta
 
 from dotenv import load_dotenv
 from flask import Flask, jsonify, send_from_directory
@@ -25,6 +26,7 @@ FRONTEND = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "front
 
 app = Flask(__name__, static_folder=FRONTEND, static_url_path="")
 app.secret_key = os.getenv("SECRET_KEY", "gelistirme-icin-gecici-anahtar")
+app.permanent_session_lifetime = timedelta(days=30)  # "Oturumu açık tut" seçilirse 30 gün
 app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 app.json.ensure_ascii = False  # Türkçe karakterler JSON'da düzgün görünsün
 CORS(app, supports_credentials=True)
