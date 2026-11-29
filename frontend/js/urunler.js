@@ -48,9 +48,34 @@ function listeyiCiz() {
     ], filtre, d => { filtre = d; listeyiCiz(); });
 }
 
-function secenekler(liste, secim) {
-    return `<option value="">Seçin…</option>` + liste.map(x => `<option value="${x.id}" ${String(x.id) === String(secim) ? "selected" : ""}>${esc(x.ad)}</option>`).join("");
+function secenekler(liste, secim, yeniYazi) {
+    return `<option value="">Seçin…</option>`
+        + liste.map(x => `<option value="${x.id}" ${String(x.id) === String(secim) ? "selected" : ""}>${esc(x.ad)}</option>`).join("")
+        + `<option value="yeni">+ ${yeniYazi}</option>`;
 }
+
+// "+ Yeni ..." seçilince yazı kutusunu aç, başka şey seçilince kapat
+function yeniKutuGuncelle(id) {
+    const yeni = $(id).value === "yeni";
+    $(id + "Yeni").hidden = !yeni;
+    if (yeni) $(id + "Yeni").focus(); else $(id + "Yeni").value = "";
+}
+$("marka").addEventListener("change", () => yeniKutuGuncelle("marka"));
+$("kategori").addEventListener("change", () => yeniKutuGuncelle("kategori"));
+
+// Seçilen id'yi döndür; "yeni" seçildiyse yazılan adı ekleyip yeni id'yi döndür
+async function secimId(id, tur) {
+    const deger = $(id).value;
+    if (deger !== "yeni") return Number(deger);
+    const ad = $(id + "Yeni").value.trim();
+    const liste = tur === "markalar" ? markalar : kategoriler;
+    const bulunan = liste.find(x => kucuk(x.ad) === kucuk(ad));   // zaten varsa onu kullan
+    if (bulunan) return bulunan.id;
+    const c = await api("/api/" + tur, "POST", { ad });
+    liste.push({ id: c.id, ad });
+    return c.id;
+}
+
 
 function formuAc(urun) {
     secili = urun;
@@ -59,8 +84,10 @@ function formuAc(urun) {
     $("formBaslik").textContent = yeniMod ? "Yeni ürün" : "Ürünü düzenle";
     $("formBos").hidden = true;
     $("formAlanlar").hidden = false;
-    $("marka").innerHTML = secenekler(markalar, u.marka_id);
-    $("kategori").innerHTML = secenekler(kategoriler, u.kategori_id);
+    $("marka").innerHTML = secenekler(markalar, u.marka_id, "Yeni marka ekle");
+    $("kategori").innerHTML = secenekler(kategoriler, u.kategori_id, "Yeni kategori ekle");
+    yeniKutuGuncelle("marka");
+    yeniKutuGuncelle("kategori");
     $("urunAdi").value = u.urun_adi || "";
     $("varyant").value = u.varyant || "";
     $("paket").value = u.paket_adedi ?? 1;
@@ -95,13 +122,16 @@ $("form").addEventListener("submit", (e) => {
     const buton = e.target.querySelector("button[type=submit]");
     butonIsle(buton, async () => {
         const veri = {
-            marka_id: sayi("marka"), kategori_id: sayi("kategori"), urun_adi: $("urunAdi").value.trim(),
+            marka_id: null, kategori_id: null, urun_adi: $("urunAdi").value.trim(),
             varyant: $("varyant").value.trim() || null, paket_adedi: Math.max(1, parseInt($("paket").value, 10) || 1),
             barkod: $("barkod").value.trim(), alis_fiyati: sayi("alis"), satis_fiyati: sayi("satisF"),
             kritik_stok_seviyesi: parseInt($("esik").value, 10) || 0, hedef_stok: parseInt($("hedef").value, 10) || 0,
         };
-        if (!veri.marka_id || !veri.kategori_id || !veri.urun_adi) throw new Error("Marka, kategori ve ürün adı zorunlu");
+        const bos = id => $(id).value === "" || ($(id).value === "yeni" && !$(id + "Yeni").value.trim());
+        if (bos("marka") || bos("kategori") || !veri.urun_adi) throw new Error("Marka, kategori ve ürün adı zorunlu");
         if (veri.alis_fiyati == null || veri.satis_fiyati == null) throw new Error("Alış ve satış fiyatı zorunlu");
+        veri.marka_id = await secimId("marka", "markalar");
+        veri.kategori_id = await secimId("kategori", "kategoriler");
         if (veri.satis_fiyati < veri.alis_fiyati && !confirm("Satış fiyatı alış fiyatından düşük. Yine de kaydedilsin mi?")) return;
         if (yeniMod) {
             veri.stok_miktari = Math.max(0, parseInt($("acilis").value, 10) || 0);
