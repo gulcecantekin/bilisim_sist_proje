@@ -1,7 +1,7 @@
 // Fire bildir: "Ürün kırıldı" -> POST /api/stok/fire
 //              "Takım bozuldu" -> POST /api/stok/takim-boz (küçük takım) veya /api/stok/takim-parcala (tek tek)
 let tur = "urun";                 // urun | takim
-let sekil = "kucuk";              // kucuk | tekli
+let sekil = "tekli";              // küçük takım seçeneği kaldırıldı, hep tek tek
 let urun = null;
 const urunFormu = document.getElementById("urunFormu");
 const takimFormu = document.getElementById("takimFormu");

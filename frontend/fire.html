@@ -59,16 +59,16 @@
                             </select></div>
                     </div>
                     <div class="yigin" role="group" aria-label="Kalan parçalar" id="kalanSekli" style="gap:8px">
-                        <span style="font-size:13px;font-weight:600">Sağlam kalan parçalar nasıl satılacak?</span>
-                        <button type="button" class="secim" data-sekil="kucuk" aria-pressed="true"><b>Daha küçük takım olarak</b><span>ör. 6'lı takım → 5'li takım</span></button>
-                        <button type="button" class="secim" data-sekil="tekli" aria-pressed="false"><b>Tek tek</b><span>ör. 5 adet tekli çay bardağı</span></button>
+                        <span style="font-size:13px;font-weight:600">Sağlam kalan parçalar tek tek satılacak</span>
+                        <button type="button" class="secim" data-sekil="kucuk" aria-pressed="false" hidden><b>Daha küçük takım olarak</b><span>ör. 6'lı takım → 5'li takım</span></button>
+<button type="button" class="secim" data-sekil="tekli" aria-pressed="true" hidden><b>Tek tek</b><span>ör. 5 adet tekli çay bardağı</span></button>
                     </div>
-                    <div id="kucukAlanlar" class="form-izgara">
+                    <div id="kucukAlanlar" class="form-izgara" hidden>
                         <div class="alan"><label for="kalanParca">Kalan parça</label><input id="kalanParca" class="girdi" type="number" min="0"></div>
                         <div class="alan"><label for="yeniVaryant">Yeni varyant adı</label><input id="yeniVaryant" class="girdi" type="text" placeholder="ör. 5 kişilik"></div>
                         <div class="alan"><label for="kucukFiyat">Satış fiyatı (₺)</label><input id="kucukFiyat" class="girdi" type="number" min="0" step="0.01" placeholder="Boş: otomatik"></div>
                     </div>
-                    <div id="tekliAlanlar" class="yigin" hidden>
+                    <div id="tekliAlanlar" class="yigin" >
                         <div class="form-izgara">
                             <div class="alan"><label for="p1Adi">Parça adı</label><input id="p1Adi" class="girdi" type="text" placeholder="ör. Çay bardağı"></div>
                             <div class="alan"><label for="p1Adet">Adet</label><input id="p1Adet" class="girdi" type="number" min="1"></div>
