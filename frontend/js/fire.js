@@ -107,8 +107,8 @@ takimFormu.addEventListener("submit", (e) => {
             if (!document.getElementById("p1Adi").value.trim()) throw new Error("Parça adını yazın");
             cevap = await api("/api/stok/takim-parcala", "POST", {
                 urun_id: urun.id,
-                parca1_adi: document.getElementById("p1Adi").value.trim(), parca1_adet: p1Adet, parca1_fiyat: sayiVeyaBos("p1Fiyat"),
-                parca2_adi: document.getElementById("p2Adi").value.trim() || null, parca2_adet: p2Adet, parca2_fiyat: sayiVeyaBos("p2Fiyat"),
+                parca1_adi: document.getElementById("p1Adi").value.trim(), parca1_adet: p1Adet, parca1_fiyat: null,
+                parca2_adi: document.getElementById("p2Adi").value.trim() || null, parca2_adet: p2Adet, parca2_fiyat: null,
                 fire_nedeni: neden, aciklama,
             });
             ozet = `${p1Adet + p2Adet} parça tekli olarak stoğa eklendi`;

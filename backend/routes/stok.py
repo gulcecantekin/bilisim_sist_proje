@@ -243,9 +243,7 @@ def takim_parcala():
             return jsonify({"hata": f"parca{i}_adet 0 veya pozitif tam sayı olmalı"}), 400
         if adet and not veri.get(f"parca{i}_adi"):
             return jsonify({"hata": f"parca{i}_adi gerekli"}), 400
-        fiyat = veri.get(f"parca{i}_fiyat")
-        if adet and fiyat in (None, ""):
-            fiyat = _parca_fiyati(tid, 1)  # boşsa takımın satış fiyatının parça başına düşen kısmı
+        fiyat = _parca_fiyati(tid, 1) if adet else None   # fiyatı yönetici sonra onaylar
         p += [veri.get(f"parca{i}_adi"), adet, fiyat]
     neden = veri.get("fire_nedeni") or "diger"
     if neden not in FIRE_NEDENLERI:

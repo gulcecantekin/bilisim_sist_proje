@@ -48,11 +48,11 @@ CREATE PROCEDURE `sp_parca_stoga_ekle` (IN `p_takim_id` INT UNSIGNED, IN `p_kull
   IF v_id IS NULL THEN
     INSERT INTO urunler (barkod, marka_id, kategori_id, urun_adi, varyant, paket_adedi,
                          alis_fiyati, satis_fiyati, stok_miktari,
-                         kritik_stok_seviyesi, hedef_stok, aktif)
+                         kritik_stok_seviyesi, hedef_stok, aktif, fiyat_onay_bekliyor)
     VALUES (CONCAT('TP-', p_takim_id, '-', UPPER(LEFT(MD5(p_ad), 6))),
             p_marka, v_kat, p_ad, 'tekli', 1,
             p_maliyet, p_fiyat, 0,
-            0, 0, 1);
+            0, 0, 1, 1);
     SET v_id = LAST_INSERT_ID();
   END IF;
 
@@ -3578,6 +3578,7 @@ CREATE TABLE IF NOT EXISTS `urunler` (
   `kritik_stok_seviyesi` int UNSIGNED NOT NULL DEFAULT '2',
   `hedef_stok` int UNSIGNED NOT NULL DEFAULT '0',
   `aktif` tinyint(1) NOT NULL DEFAULT '1',
+  `fiyat_onay_bekliyor` tinyint(1) NOT NULL DEFAULT '0',
   PRIMARY KEY (`id`),
   UNIQUE KEY `uq_barkod` (`barkod`),
   KEY `ix_urun_kategori` (`kategori_id`),

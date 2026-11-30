@@ -52,11 +52,39 @@ async function fireVeYavas() {
         ? `${yavas.length} ürün 30 gündür satılmadı; rafta toplam <b>${tl(sermaye)}</b> değerinde stok bekliyor. Fiyat indirimi ya da raf yeri değişikliği düşünülebilir. <a href="/raporlar.html">Listeyi gör</a>`
         : "30 gündür satılmayan ürün yok.";
 }
+// Takım bozmadan gelen, fiyatı onay bekleyen parçalar
+async function fiyatOnay() {
+    const liste = await api("/api/urunler/fiyat-onay");
+    document.getElementById("fiyatOnayKart").hidden = !liste.length;
+    document.getElementById("fiyatOnaySayi").textContent = liste.length;
+    document.getElementById("fiyatOnay").innerHTML = liste.map(u => `
+        <div class="liste-oge">
+          <span style="min-width:0"><b>${esc(urunAdi(u))}</b><br>
+            <span class="kucuk soluk">${esc(urunAlt(u))} · ${u.stok_miktari} adet stokta · alış ${tl(u.alis_fiyati)} · önerilen ${tl(u.satis_fiyati)}</span></span>
+          <span class="satir" style="gap:8px">
+            <input class="girdi" type="number" min="0" step="0.01" value="${Number(u.satis_fiyati)}" data-onay-fiyat="${u.id}" aria-label="Satış fiyatı" style="width:120px;height:36px">
+            <button type="button" class="btn kucuk" data-onay="${u.id}" data-alis="${Number(u.alis_fiyati)}">Onayla</button>
+          </span>
+        </div>`).join("");
+}
 
+document.getElementById("fiyatOnay").addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-onay]");
+    if (!b) return;
+    butonIsle(b, async () => {
+        const id = b.dataset.onay;
+        const fiyat = Number(document.querySelector(`input[data-onay-fiyat="${id}"]`).value);
+        if (!fiyat || fiyat <= 0) throw new Error("Geçerli bir fiyat yazın");
+        if (fiyat < Number(b.dataset.alis) && !confirm("Bu fiyat alış fiyatının altında. Yine de onaylansın mı?")) return;
+        await api(`/api/urunler/${id}/fiyat-onay`, "PUT", { satis_fiyati: fiyat });
+        bildir("Fiyat onaylandı", "basari");
+        await fiyatOnay();
+    });
+});
 (async () => {
     await sayfaHazirla("yonetici");
     document.getElementById("bugun").textContent = gunYaz(new Date());
-    const islemler = [ozet, oneri, cokSatanlar, fireVeYavas];
+        const islemler = [fiyatOnay, ozet, oneri, cokSatanlar, fireVeYavas];
     const sonuc = await Promise.allSettled(islemler.map(f => f()));
     sonuc.filter(s => s.status === "rejected").forEach(s => bildir(s.reason.message, "hata"));
 })();

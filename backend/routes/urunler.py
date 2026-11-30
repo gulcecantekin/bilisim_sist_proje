@@ -112,7 +112,43 @@ def ekle():
         cevap["uyari"] = f"Ürünün barkodu yoktu, dükkan içi kod verildi: {veri['barkod']}"
     return jsonify(cevap), 201
 
+@bp.get("/fiyat-onay")
+@yonetici_gerekli
+def fiyat_onay_bekleyenler():
+    """Takım parçalamadan gelen, fiyatı yönetici onayı bekleyen ürünler. satis_fiyati = sistemin önerisi."""
+    return jsonify(sorgu(
+        "SELECT u.id, u.urun_adi, u.varyant, u.barkod, u.stok_miktari, u.alis_fiyati, u.satis_fiyati, "
+        "m.ad AS marka_adi FROM urunler u JOIN markalar m ON m.id = u.marka_id "
+        "WHERE u.fiyat_onay_bekliyor = 1 ORDER BY u.id DESC"))
 
+
+@bp.put("/<int:urun_id>/fiyat-onay")
+@yonetici_gerekli
+def fiyat_onayla(urun_id):
+    """Gövde: {"satis_fiyati": 45}. Fiyat öneriden farklıysa fiyat geçmişine ve etiket listesine düşer."""
+    fiyat = (request.get_json(silent=True) or {}).get("satis_fiyati")
+    if not isinstance(fiyat, (int, float)) or fiyat <= 0:
+        return jsonify({"hata": "Geçerli bir satış fiyatı girin"}), 400
+    conn = get_conn()
+    try:
+        conn.begin()
+        with conn.cursor() as cur:
+            cur.execute("SELECT satis_fiyati FROM urunler WHERE id=%s FOR UPDATE", (urun_id,))
+            u = cur.fetchone()
+            if not u:
+                conn.rollback()
+                return jsonify({"hata": "Ürün bulunamadı"}), 404
+            if float(u["satis_fiyati"]) != float(fiyat):
+                fiyat_degisikligi_kaydet(cur, urun_id, u["satis_fiyati"], fiyat, aktif_kullanici_id())
+            cur.execute("UPDATE urunler SET satis_fiyati=%s, fiyat_onay_bekliyor=0 WHERE id=%s",
+                        (fiyat, urun_id))
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        conn.close()
+    return jsonify({"mesaj": "Fiyat onaylandı"})
 @bp.put("/<int:urun_id>")
 @yonetici_gerekli
 def guncelle(urun_id):
