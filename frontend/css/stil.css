@@ -217,7 +217,7 @@ table.tablo { width: 100%; border-collapse: collapse; font-size: 14px; }
 /* ---------- giriş sayfası ---------- */
 .giris-sayfa { min-height: 100vh; padding: 48px 24px; display: flex; flex-direction: column; align-items: center; gap: 36px; }
 .giris-baslik { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 10px; }
-.giris-baslik .dukkan { font-size: 14px; font-weight: 600; color: var(--metin-ikincil); }
+.giris-baslik .dukkan { font-size: 24px; font-weight: 700; color: var(--metin); letter-spacing: .2px; }
 .giris-baslik h1 { font-size: 32px; font-weight: 700; }
 .giris-kartlar { width: 100%; max-width: 920px; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; }
 .giris-kart { background: var(--zemin); border: 1px solid var(--kenarlik); border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; }
